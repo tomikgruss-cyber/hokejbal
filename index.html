@@ -4981,11 +4981,19 @@ function arcTouchSwipe(dx, dy, sp) {
 }
 function arcTouchTap(p) {
     const A = arc; if (!A || A.state !== "play" || !arcHumT(0)) return; const s = arcCtl(0); if (!s) return;
-    const q = arcTouchLog(p), P = A.puck; let mate = null, bd = 48;
+    const q = arcTouchLog(p), P = A.puck, o = P.owner; let mate = null, bd = 48;
     A.T[0].sk.forEach(m => { if (m === s) return; const d = Math.hypot(m.x - q.x, m.y - q.y); if (d < bd) { bd = d; mate = m; } });
-    if (P.owner === s) { if (mate) { arcPassTo(s, mate, A.T[0], 0.3); P.byMe = 1; arcTouchLabel("PŘIHRÁVKA"); } return; }
-    if (mate && !A.bap) { arcSetCtl(0, mate); return; }
-    arcRT(0);
+    const gk = o && o.goalie && o.ti === 0;
+    if (o === s || gk) {                                  // s pukem: klepnutí = přihrávka (na spoluhráče, nebo směrem ke klepnutí)
+        if (mate && !gk) { arcPassTo(s, mate, A.T[0], 0.3); P.byMe = 1; arcTouchLabel("PŘIHRÁVKA"); return; }
+        const dx = q.x - s.x, dy = q.y - s.y, d = Math.hypot(dx, dy); if (d < 18) return;
+        const h = { x: dx / d, y: dy / d };
+        if (gk) { A.tvHint = h; arcRT(0); A.tvHint = null; } else { arcPassDir(s, A.T[0], h, 0.2); P.byMe = 1; }
+        arcTouchLabel("PŘIHRÁVKA"); return;
+    }
+    if (mate && !A.bap) { arcSetCtl(0, mate); return; }   // klepnutí na hráče = přepnutí
+    if (A.bap) { arcRT(0); return; }                      // Be a Pro: vyžádání přihrávky
+    if (!(o && o.ti === 0)) { arcAction(0, 0); arcTouchLabel("HIT"); }   // puk drží soupeř / volný: bodyček
 }
 function arcTouchTick(dt) {
     const A = arc; if (!A || !A.tch) return;
@@ -5043,7 +5051,7 @@ function startArcade(h, a) {
                 <b>Ovladače:</b> první připojený = P1, druhý = P2 (P2 střílí švihnutím páky dolů).</div>
             <div style="font-size:14px;"><b>Útočíš nahoru ▲.</b> Hraje se 3 třetiny, každá trvá 1 minutu (15 herních minut), mezi nimi přestávka.</div>
             <div style="font-size:14px;text-align:left;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 14px;">
-                <b>📱 Telefon / tablet (dotyk):</b><br>drž prst kdekoli na hřišti a táhni jím – hráč jede tím směrem (jako páka), pustíš = zastaví<br>s pukem: švihni prstem <b>nahoru</b> = střela (šikmo nahoru = roh branky), <b>do strany</b> = přihrávka tím směrem, klepnutí na spoluhráče = přihrávka na něj<br>bez puku: švihni <b>nahoru</b> = hit, klepnutím na hráče se na něj přepneš; sám tě hra přepne, až když puk získá spoluhráč<br>buly: klepni ve chvíli, kdy míček dopadne<br>mezi třetinami / po gólu: klepnutím na hřiště přeskočíš<br><br><b>Přihrávka:</b> páka určí směr – na spoluhráče, nebo do prázdna. Po přihrávce se automaticky přepneš na příjemce, který se k ní připraví, a střela ho nechá vystřelit z první.<br>Jinak se hráči sami nepřepínají, přepínáš jen ty (RT).<br><br>
+                <b>📱 Telefon / tablet (dotyk):</b><br>drž prst kdekoli na hřišti a táhni jím – hráč jede tím směrem (jako páka), pustíš = zastaví<br>s pukem: rychlý švih <b>nahoru</b> k soupeřově brance = střela (šikmo = roh branky); krátké <b>klepnutí</b> = přihrávka (na spoluhráče, nebo směrem, kam klepneš); švih do strany = přihrávka tím směrem<br>bez puku: klepnutí do prázdna nebo švih nahoru = bodyček (hit), klepnutím na hráče se na něj přepneš; sám tě hra přepne, až když puk získá spoluhráč<br>buly: klepni ve chvíli, kdy míček dopadne<br>mezi třetinami / po gólu: klepnutím na hřiště přeskočíš<br><br><b>Přihrávka:</b> páka určí směr – na spoluhráče, nebo do prázdna. Po přihrávce se automaticky přepneš na příjemce, který se k ní připraví, a střela ho nechá vystřelit z první.<br>Jinak se hráči sami nepřepínají, přepínáš jen ty (RT).<br><br>
                 <b>Buly:</b> rozhodčí pustí míček. Až dopadne na podlahu, rychle stáhni pravou páku dolů (klávesnice: ↓ nebo mezerník). Předčasně nebo pozdě = buly prohraješ.<br><br>
                 <b>Ovladač (Xbox):</b><br>levá páka – jízda<br>pravá páka švihnout nahoru – střela, bez míčku hit (vlevo/vpravo nahoru = roh branky)<br>RT – přihrávka, bez míčku přepnutí hráče<br><br>
                 <b>Klávesnice:</b><br>šipky / WASD – jízda<br>mezerník – střela / hit<br>F nebo Shift – přihrávka / přepnutí hráče<br>P – pauza</div>
@@ -6017,6 +6025,7 @@ function showMatchEnd(opp) {
         const logKey = db.playoffStage > 0 ? "PO" + db.playoffStage : String(db.currentRound);
         if (!db.roundLog[logKey]) db.roundLog[logKey] = [];
         db.roundLog[logKey].push({ h: t1, a: t2, hs: g1, as: g2, ot: pendingTieType, l: db.teams[t1].league, po: db.playoffStage > 0 });
+        const wasOT = !!pendingTieType;   // prodloužení / nájezdy: vítěz 2 body, poražený 1
         pendingTieType = "";
         if (db.playoffStage > 0) {
             db.teams[t1].po_gf += g1; db.teams[t1].po_ga += g2; db.teams[t1].po_shotsAgainst += sh2;
@@ -6055,8 +6064,8 @@ function showMatchEnd(opp) {
             if (g2 === 0) goalie1.so++;
             if (g1 === 0) goalie2.so++;
 
-            if(g1 > g2) { db.teams[t1].v++; db.teams[t1].pts += 3; db.teams[t2].p++; }
-            else { db.teams[t2].v++; db.teams[t2].pts += 3; db.teams[t1].p++; }
+            if(g1 > g2) { db.teams[t1].v++; db.teams[t1].pts += wasOT ? 2 : 3; db.teams[t2].p++; db.teams[t2].pts += wasOT ? 1 : 0; }
+            else { db.teams[t2].v++; db.teams[t2].pts += wasOT ? 2 : 3; db.teams[t1].p++; db.teams[t1].pts += wasOT ? 1 : 0; }
         }
     }
 
