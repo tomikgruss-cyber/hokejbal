@@ -26,7 +26,7 @@
     .tp-group { margin-top: 16px; }
     .tp-lab { font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 7px; }
     .tp-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tp-chip { flex: 1 1 auto; padding: 9px 12px; border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #334155; cursor: pointer; text-align: center; transition: all .12s; }
+    .tp-chip { flex: 1 1 auto; paadding: 9px 12px; border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #334155; cursor: pointer; text-align: center; transition: all .12s; }
     .tp-chip:hover { border-color: #94a3b8; }
     .tp-chip.on { background: #0f172a; border-color: #0f172a; color: #fff; }
     .tp-hint { font-size: 12.5px; color: #64748b; margin-top: 7px; min-height: 17px; }
@@ -4950,7 +4950,12 @@ function arcTouchInit(cv, box) {
     cv.addEventListener("pointermove", e => {
         const t = arc && arc.tch; if (!t || e.pointerId !== t.id) return; e.preventDefault();
         const p = pt(e), now = performance.now(); if (!isFinite(p.x + p.y)) return; t.p = p; t.moved = Math.max(t.moved, Math.hypot(p.x - t.p0.x, p.y - t.p0.y)); place(p);
-        t.hist.push({ p, t: now }); while (t.hist.length > 2 && now - t.hist[0].t > 230) t.hist.shift();
+        t.hist.push({ p, t: now }); while (t.hist.length > 2 && now - t.hist[0].t > 170) t.hist.shift();
+        // zrychlení prstu při držení: pomalé tažení = jízda, rychlé přetažení tím směrem = střela / přihrávka / hit
+        if (now >= (t.cool || 0) && (arc.state === "play" || arc.state === "so")) {
+            const o = t.hist[0], dx = p.x - o.p.x, dy = p.y - o.p.y, len = Math.hypot(dx, dy), dt = Math.max(0.04, (now - o.t) / 1000);
+            if (len >= 60 && len / dt >= 650 && arcTouchSwipe(dx, dy, len / dt)) { t.hist = [{ p, t: now }]; t.cool = now + 450; t.acted = true; t.o = { x: p.x, y: p.y }; }
+        }
     }, { passive: false });
     const end = e => {
         const A = arc, t = A && A.tch; if (!t || e.pointerId !== t.id) return;
@@ -4999,7 +5004,7 @@ function arcTouchTap(p) {
 function arcTouchTick(dt) {
     const A = arc; if (!A || !A.tch) return;
     const t = A.tch, s = arcCtl(0), live = (A.state === "play" || A.state === "so") && arcHumT(0) && s;
-    if (t.id !== null && live && t.o && performance.now() - t.t0 > 110) {
+    if (t.id !== null && live && t.o) {
         let dx = t.p.x - t.o.x, dy = t.p.y - t.o.y; const d = Math.hypot(dx, dy);
         if (d > 70) { const k = (d - 70) / d; t.o.x += dx * k; t.o.y += dy * k; dx = t.p.x - t.o.x; dy = t.p.y - t.o.y; }   // střed "páky" se táhne za prstem, zatáčení je snadné
         const dd = Math.hypot(dx, dy), m = dd < 10 ? 0 : Math.min(1, (dd - 10) / 50);
@@ -5052,7 +5057,7 @@ function startArcade(h, a) {
                 <b>Ovladače:</b> první připojený = P1, druhý = P2 (P2 střílí švihnutím páky dolů).</div>
             <div style="font-size:14px;"><b>Útočíš nahoru ▲.</b> Hraje se 3 třetiny, každá trvá 1 minutu (15 herních minut), mezi nimi přestávka.</div>
             <div style="font-size:14px;text-align:left;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 14px;">
-                <b>📱 Telefon / tablet (dotyk):</b><br>drž prst kdekoli na hřišti a táhni jím – hráč jede tím směrem (jako páka), pustíš = zastaví<br>s pukem: jízda (držíš a táhneš) nikdy nestřílí ani nenahrává. Pusť prst a pak udělej nový rychlý švih: <b>nahoru</b> k soupeřově brance = střela (šikmo = roh branky), <b>do strany</b> = přihrávka tím směrem; krátké <b>klepnutí</b> = přihrávka (na spoluhráče, nebo směrem, kam klepneš)<br>bez puku: klepnutí do prázdna nebo švih nahoru = bodyček (hit), klepnutím na hráče se na něj přepneš; sám tě hra přepne, až když puk získá spoluhráč<br>buly: klepni ve chvíli, kdy míček dopadne<br>mezi třetinami / po gólu: klepnutím na hřiště přeskočíš<br><br><b>Přihrávka:</b> páka určí směr – na spoluhráče, nebo do prázdna. Po přihrávce se automaticky přepneš na příjemce, který se k ní připraví, a střela ho nechá vystřelit z první.<br>Jinak se hráči sami nepřepínají, přepínáš jen ty (RT).<br><br>
+                <b>📱 Telefon / tablet (dotyk):</b><br>drž prst kdekoli na hřišti a táhni jím – hráč jede tím směrem (jako páka), pustíš = zastaví<br>s pukem: prst drž a táhni = jízda. Když tažení <b>zrychlíš</b> (nebo uděláš rychlý švih): <b>nahoru</b> k soupeřově brance = střela (šikmo = roh branky), <b>do strany</b> = přihrávka tím směrem; krátké <b>klepnutí</b> = přihrávka (na spoluhráče, nebo směrem, kam klepneš)<br>bez puku: klepnutí do prázdna nebo švih nahoru = bodyček (hit), klepnutím na hráče se na něj přepneš; sám tě hra přepne, až když puk získá spoluhráč<br>buly: klepni ve chvíli, kdy míček dopadne<br>mezi třetinami / po gólu: klepnutím na hřiště přeskočíš<br><br><b>Přihrávka:</b> páka určí směr – na spoluhráče, nebo do prázdna. Po přihrávce se automaticky přepneš na příjemce, který se k ní připraví, a střela ho nechá vystřelit z první.<br>Jinak se hráči sami nepřepínají, přepínáš jen ty (RT).<br><br>
                 <b>Buly:</b> rozhodčí pustí míček. Až dopadne na podlahu, rychle stáhni pravou páku dolů (klávesnice: ↓ nebo mezerník). Předčasně nebo pozdě = buly prohraješ.<br><br>
                 <b>Ovladač (Xbox):</b><br>levá páka – jízda<br>pravá páka švihnout nahoru – střela, bez míčku hit (vlevo/vpravo nahoru = roh branky)<br>RT – přihrávka, bez míčku přepnutí hráče<br><br>
                 <b>Klávesnice:</b><br>šipky / WASD – jízda<br>mezerník – střela / hit<br>F nebo Shift – přihrávka / přepnutí hráče<br>P – pauza</div>
