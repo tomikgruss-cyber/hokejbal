@@ -26,7 +26,7 @@
     .tp-group { margin-top: 16px; }
     .tp-lab { font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 7px; }
     .tp-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tp-chip { flex: 1 1 auto; paadding: 9px 12px; border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #334155; cursor: pointer; text-align: center; transition: all .12s; }
+    .tp-chip { flex: 1 1 auto; padding: 9px 12px; border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #334155; cursor: pointer; text-align: center; transition: all .12s; }
     .tp-chip:hover { border-color: #94a3b8; }
     .tp-chip.on { background: #0f172a; border-color: #0f172a; color: #fff; }
     .tp-hint { font-size: 12.5px; color: #64748b; margin-top: 7px; min-height: 17px; }
@@ -415,6 +415,25 @@
     body:not(.sel-mode) #field .pc2.pc4 { flex: none !important; width: min(160px, calc((100cqw - 30px) / 3)); max-width: none; }
     body:not(.sel-mode) .bench-players .pc2.pc4 { flex: 0 0 160px; width: 160px; max-width: none; }
     /* ===== jednotná velikost: celá aplikace se škáluje podle okna (--ui-z) ===== */
+
+    /* ===== telefon: menu a taktika jako vysouvací panely, zbytek na celou šířku ===== */
+    #ph-ui { display: none; }
+    body.phone #ph-ui { display: block; }
+    #ph-ui button { position: fixed; top: 8px; z-index: 9100; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(148,163,184,.5); background: rgba(15,23,42,.88); color: #fff; font-size: 22px; line-height: 1; box-shadow: 0 4px 14px rgba(0,0,0,.5); backdrop-filter: blur(6px); padding: 0; cursor: pointer; }
+    #ph-menu { left: 8px; } #ph-tac { left: 62px; display: none; }
+    body.phone.has-field #ph-tac { display: block; }
+    #ph-back { display: none; position: fixed; inset: 0; z-index: 8990; background: rgba(2,6,23,.68); backdrop-filter: blur(2px); }
+    body.phone.menu-open .layout::after, body.phone.tac-open #view::after { content: ""; position: fixed; left: 0; top: 0; width: calc(100vw / var(--ui-z, 1)); height: calc(100vh / var(--ui-z, 1)); z-index: 8990; background: rgba(2,6,23,.72); backdrop-filter: blur(2px); }
+    body.phone #view, body.phone .main { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; filter: none !important; }
+    body.phone .layout { display: block !important; min-height: 0 !important; }
+    body.phone .layout > .sidebar { position: fixed !important; left: 0; top: 0; z-index: 9000; width: calc(min(82vw, 390px) / var(--ui-z, 1)) !important; max-width: none !important; max-height: none !important; height: calc(100vh / var(--ui-z, 1)) !important; background: #0a1226 !important; overflow-y: auto; transform: translateX(-105%); transition: transform .25s ease; box-shadow: 0 0 40px rgba(0,0,0,.7); padding-top: 54px; }
+    body.phone.menu-open .layout > .sidebar { transform: none; }
+    body.phone .layout > .main { width: 100% !important; max-width: none !important; padding-top: 54px; }
+    body.phone:not(.sel-mode) #view:has(> #field) { display: block !important; }
+    body.phone:not(.sel-mode) #view:has(> #field) > .tactics-container { position: fixed !important; right: 0; top: 0; z-index: 9000; height: calc(100vh / var(--ui-z, 1)); background: #0a1226 !important; box-sizing: border-box; width: calc(min(86vw, 420px) / var(--ui-z, 1)) !important; max-width: none !important; margin: 0 !important; border-radius: 0; overflow-y: auto; transform: translateX(105%); transition: transform .25s ease; animation: none !important; padding-top: 58px; box-shadow: 0 0 40px rgba(0,0,0,.7); }
+    body.phone.tac-open:not(.sel-mode) #view:has(> #field) > .tactics-container { transform: none !important; }
+    body.phone:not(.sel-mode) #field { flex-direction: row !important; }
+    body.phone:not(.sel-mode) #field .field-half { width: auto !important; flex: 1 1 0 !important; }
     #app { zoom: var(--ui-z, 1); }
     #snd-widget, #mus-pill, #pp-modal, #ps-modal, #series-modal, #pl-modal, #swap-modal { zoom: var(--ui-z, 1); }
     .layout { min-height: calc(100vh / var(--ui-z, 1)) !important; }
@@ -900,7 +919,25 @@ var UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];
 function uiIdx() { try { var i = parseInt(localStorage.getItem("hk_uim"), 10); return isNaN(i) ? 2 : Math.max(0, Math.min(UI_STEPS.length - 1, i)); } catch (e) { return 2; } }
 function uiMult() { return UI_STEPS[uiIdx()]; }
 function uiLabel() { return "Velikost: " + Math.round(uiMult() * 100) + " %"; }
-function uiScaleApply() { var m = uiMult(), z = Math.max(Math.min(1, m), Math.min(3, innerWidth / 2000 * m)); document.documentElement.style.setProperty("--ui-z", z.toFixed(3)); var l = document.getElementById("ui-lbl"); if (l) l.textContent = uiLabel(); }
+// na telefonu se šířkové media queries přepočítají, jako by okno bylo široké UI_DESIGN_W (rozvržení jako na počítači)
+function uiMediaFix(root) {
+    var k = window._uiK || 1, sheets = root ? [root] : Array.prototype.slice.call(document.styleSheets);
+    var walk = function (rules) {
+        for (var i = 0; i < rules.length; i++) {
+            var r = rules[i];
+            if (r.type === 4 && r.media) {
+                if (r._o === undefined) r._o = r.media.mediaText;
+                var t = r._o.replace(/\((max|min)-width:\s*(\d+(?:\.\d+)?)px\)/g, function (m0, a, n) { return "(" + a + "-width: " + (parseFloat(n) * k).toFixed(1) + "px)"; });
+                if (r.media.mediaText !== t) { try { r.media.mediaText = t; } catch (e) { } }
+                if (r.cssRules) walk(r.cssRules);
+            }
+        }
+    };
+    sheets.forEach(function (sh) { try { walk(sh.cssRules || []); } catch (e) { } });
+}
+if (typeof MutationObserver !== "undefined") { try { new MutationObserver(function (ms) { if ((window._uiK || 1) === 1 && !window._uiFixed) return; ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes || [], function (n) { if (n.tagName === "STYLE" && n.sheet) { window._uiFixed = 1; uiMediaFix(n.sheet); } }); }); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { } }
+var UI_DESIGN_W = 1000;   // šířka "počítačového" rozvržení; na užším displeji (telefon) se celá aplikace zmenší, aby vypadala stejně jako na PC
+function uiScaleApply() { var m = uiMult(), phone = innerWidth < 1000, z = phone ? Math.max(0.2, innerWidth / UI_DESIGN_W * m) : Math.max(Math.min(1, m), Math.min(3, innerWidth / 2000 * m)); document.documentElement.style.setProperty("--ui-z", z.toFixed(3)); document.documentElement.style.setProperty("--uiz-arc", (phone ? 1 : z).toFixed(3)); window._uiK = phone ? z / (m || 1) : 1; if (document.body) { document.body.classList.toggle("phone", phone); if (!phone) document.body.classList.remove("menu-open", "tac-open"); } try { uiMediaFix(); } catch (e) { } var l = document.getElementById("ui-lbl"); if (l) l.textContent = uiLabel(); }
 function cycleUiSize() { try { localStorage.setItem("hk_uim", String((uiIdx() + 1) % UI_STEPS.length)); } catch (e) {} uiScaleApply(); }
 function musLabel() { return MUS.on ? "Hudba: ZAP" : "Hudba: VYP"; }
 function musArc() { return !!document.getElementById("arc-ov"); }
@@ -1001,7 +1038,7 @@ function fitField() {
     if (!half || !card) return;
     var W = half.clientWidth, h0 = card.offsetHeight, old0 = parseFloat(root.style.getPropertyValue("--cardz")) || 1, ov = Math.max(60, f.getBoundingClientRect().height / z - 3 * h0 * old0);
     var H = innerHeight / z, mv = sb ? sb.querySelector(".mvp-box") : null, sbh = sb ? sb.offsetHeight - (mv ? mv.offsetHeight + 12 : 0) : 160, A = Math.min(H - sbh - 12 * 3 - 110, H * 0.56);
-    var k = Math.min((A - ov) / (3 * h0), (W - 36) / 378, 1.5); k = Math.max(0.85, k);
+    var k = Math.min((A - ov) / (3 * h0), (W - 36) / 378, 1.5); k = Math.max(window._uiK && window._uiK !== 1 ? 0.4 : 0.85, k);
     var old = parseFloat(root.style.getPropertyValue("--cardz")) || 0;
     if (Math.abs(old - k) > 0.015) root.style.setProperty("--cardz", k.toFixed(3));
 }
@@ -1022,6 +1059,19 @@ function modInit() {
     new MutationObserver(function () { if (sched) return; sched = requestAnimationFrame(function () { sched = 0; modScan(); }); }).observe(app, { childList: true, subtree: true });
     modScan();
     ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { addEventListener(ev, function f() { if (MUS.on && !MUS.started) musStart(); else if (MUS.started) musApply(); }, { passive: true }); });
+    (function () {
+        var ui = document.createElement("div"); ui.id = "ph-ui";
+        ui.innerHTML = '<div id="ph-back"></div><button id="ph-menu" type="button" aria-label="Menu">☰</button><button id="ph-tac" type="button" aria-label="Taktika">⚙</button>';
+        document.body.appendChild(ui);
+        var b = document.body, mb = document.getElementById("ph-menu"), tb = document.getElementById("ph-tac");
+        var sync = function () { mb.textContent = b.classList.contains("menu-open") ? "✕" : "☰"; tb.textContent = b.classList.contains("tac-open") ? "✕" : "⚙"; mb.style.display = b.classList.contains("tac-open") ? "none" : ""; tb.style.zIndex = 9100; };
+        var close = function () { b.classList.remove("menu-open", "tac-open"); sync(); };
+        mb.onclick = function () { b.classList.remove("tac-open"); b.classList.toggle("menu-open"); sync(); };
+        tb.onclick = function () { b.classList.remove("menu-open"); b.classList.toggle("tac-open"); sync(); if (b.classList.contains("tac-open")) { tb.style.left = "auto"; tb.style.right = "8px"; } else { tb.style.left = "62px"; tb.style.right = "auto"; } };
+        document.getElementById("ph-back").onclick = function () { close(); tb.style.left = "62px"; tb.style.right = "auto"; };
+        document.addEventListener("click", function (e) { var tg = e.target; if ((b.classList.contains("menu-open") || b.classList.contains("tac-open")) && tg && (tg.id === "view" || (tg.classList && tg.classList.contains("layout")))) { close(); tb.style.left = "62px"; tb.style.right = "auto"; return; } if (b.classList.contains("menu-open") && e.target.closest && e.target.closest(".layout > .sidebar") && e.target.closest("[onclick],button,a")) setTimeout(close, 60); }, true);
+        setInterval(function () { b.classList.toggle("has-field", !!document.querySelector("#view > #field")); if (!b.classList.contains("has-field") && b.classList.contains("tac-open")) { b.classList.remove("tac-open"); sync(); tb.style.left = "62px"; tb.style.right = "auto"; } }, 400);
+    })();
     uiScaleApply(); addEventListener("resize", uiScaleApply);
     document.addEventListener("visibilitychange", musApply); new MutationObserver(musApply).observe(document.body, { childList: true }); setInterval(musApply, 1500);
 }
@@ -4689,7 +4739,7 @@ function arcDraw() {
     c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(0, ARC_TY - 4, W, 1);
     if (A.human && A.ctl) {
         c.fillStyle = "#e2e8f0"; c.font = "bold 14px sans-serif"; c.textAlign = "left"; c.fillText("#" + (A.ctl.num || arcNum(A.ctl.p)) + "  " + A.ctl.p.n, 12, ARC_TY + 24);
-        if (!A.human2) { c.fillStyle = "#94a3b8"; c.font = "11px sans-serif"; c.textAlign = "right"; c.fillText(A.touchOn ? "švih ▲ střela / hit · švih do strany přihrávka" : "RT přihrávka · páka ▲ střela / hit · P pauza", W - 12, ARC_TY + 24); }
+        if (!A.human2) { c.fillStyle = "#94a3b8"; c.font = "11px sans-serif"; c.textAlign = "right"; c.fillText(A.touchOn ? "podrž = nabít · pusť = střela · klepnutí = přihrávka" : "RT přihrávka · páka ▲ střela / hit · P pauza", W - 12, ARC_TY + 24); }
     }
     if (A.human2 && A.ctl2) {
         c.fillStyle = "#38bdf8"; c.font = "bold 14px sans-serif"; c.textAlign = "right"; c.fillText(A.ctl2.p.n + "  #" + (A.ctl2.num || arcNum(A.ctl2.p)), W - 12, ARC_TY + 24);
@@ -4753,6 +4803,7 @@ function arcSetCtl(ti, s) { if (arc.bap && !ti) return; if (ti) arc.ctl2 = s; el
 function arcIsHum(s) { const A = arc; return !!s && ((A.human && s === A.ctl) || (A.human2 && s === A.ctl2)); }
 function arcDkInput(ti) {
     const A = arc, pd = ti ? A.pad2 : A.pad;
+    if (!ti && A.tdk) return A.tdk;
     if (pd && pd.rx) return Math.max(-1, Math.min(1, pd.rx));
     const k = ti ? A.keys2 : A.keys; return (k.dr || 0) - (k.dl || 0);
 }
@@ -4925,11 +4976,12 @@ function arcKey(e, down) {
     else if (code === "KeyP" || code === "Escape") arcTogglePause();
 }
 // ---- dotykové ovládání (telefon / tablet) ----
-// prst drží = hráč jede k prstu · swipe nahoru = střela (bez puku hit) · swipe do strany = přihrávka · klepnutí na spoluhráče = přihrávka / přepnutí
+// prst drží + táhne = jízda (jako páka, po pustění setrvačnost) · s pukem: podržet bez pohybu = nabití střely, pustit = výstřel (táhnutím do strany se míří do rohu)
+// klepnutí / rychlý švih = přihrávka · rychlý boční ťuk při jízdě = klička · bez puku: klepnutí = vypíchnutí puku, rychlý švih k soupeři = hit
 function arcTouchInit(cv, box) {
-    const A = arc; A.tch = { id: null }; A.tv = null;
+    const A = arc; A.tch = { id: null }; A.tv = null; A.tvl = null;
     const dot = document.createElement("div");
-    dot.style.cssText = "position:absolute;width:46px;height:46px;border:3px solid rgba(250,204,21,.85);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none;z-index:3;color:#fff;font:700 11px/40px sans-serif;text-align:center;text-shadow:0 1px 3px #000;background:rgba(250,204,21,.12);";
+    dot.style.cssText = "position:absolute;width:46px;height:46px;border:3px solid rgba(250,204,21,.85);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none;z-index:3;color:#fff;font:700 10px/40px sans-serif;text-align:center;text-shadow:0 1px 3px #000;background:rgba(250,204,21,.12);white-space:nowrap;";
     box.appendChild(dot); A.tdot = dot;
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * ARC_CW, y: (e.clientY - r.top) / r.height * ARC_CH }; };
     const place = p => { dot.style.left = (p.x / ARC_CW * 100) + "%"; dot.style.top = (p.y / ARC_CH * 100) + "%"; };
@@ -4942,81 +4994,134 @@ function arcTouchInit(cv, box) {
         const t = A.tch; if (t.id !== null) return;
         try { cv.setPointerCapture(e.pointerId); } catch (_) { }
         const p = pt(e), now = performance.now(); if (!isFinite(p.x + p.y)) return;
-        t.id = e.pointerId; t.p = p; t.p0 = p; t.o = { x: p.x, y: p.y }; t.t0 = now; t.hist = [{ p, t: now }]; t.cool = 0; t.acted = false; t.moved = 0;
+        t.id = e.pointerId; t.p = p; t.p0 = p; t.o = { x: p.x, y: p.y }; t.t0 = now; t.hist = [{ p, t: now }]; t.cool = 0; t.acted = false; t.moved = 0; t.charging = false; t.still = 0;
         if (A.state === "faceoff") { arcFaceoffPull(0); t.acted = true; return; }
-        if (A.state === "play" || A.state === "so") { dot.style.display = "block"; place(p); dot.textContent = ""; }
+        if (A.state === "play" || A.state === "so") { dot.style.display = "block"; dot.style.transform = "translate(-50%,-50%)"; place(p); dot.textContent = ""; }
         else { arcSkip(); t.acted = true; }
     }, { passive: false });
     cv.addEventListener("pointermove", e => {
         const t = arc && arc.tch; if (!t || e.pointerId !== t.id) return; e.preventDefault();
         const p = pt(e), now = performance.now(); if (!isFinite(p.x + p.y)) return; t.p = p; t.moved = Math.max(t.moved, Math.hypot(p.x - t.p0.x, p.y - t.p0.y)); place(p);
         t.hist.push({ p, t: now }); while (t.hist.length > 2 && now - t.hist[0].t > 170) t.hist.shift();
-        // zrychlení prstu při držení: pomalé tažení = jízda, rychlé přetažení tím směrem = střela / přihrávka / hit
-        if (now >= (t.cool || 0) && (arc.state === "play" || arc.state === "so")) {
-            const o = t.hist[0], dx = p.x - o.p.x, dy = p.y - o.p.y, len = Math.hypot(dx, dy), dt = Math.max(0.04, (now - o.t) / 1000);
-            if (len >= 60 && len / dt >= 650 && arcTouchSwipe(dx, dy, len / dt)) { t.hist = [{ p, t: now }]; t.cool = now + 450; t.acted = true; t.o = { x: p.x, y: p.y }; }
-        }
+        if (t.charging || now < (t.cool || 0) || !(arc.state === "play" || arc.state === "so")) return;
+        // rychlý pohyb při držení: s pukem boční ťuk = klička, bez puku švih k soupeři = hit
+        const o = t.hist[0], dx = p.x - o.p.x, dy = p.y - o.p.y, len = Math.hypot(dx, dy), dt = Math.max(0.04, (now - o.t) / 1000);
+        if (len >= 60 && len / dt >= 650 && arcTouchSwipe(dx, dy, len / dt, true)) { t.hist = [{ p, t: now }]; t.cool = now + 450; t.o = { x: p.x, y: p.y }; }
     }, { passive: false });
     const end = e => {
         const A = arc, t = A && A.tch; if (!t || e.pointerId !== t.id) return;
-        t.id = null; A.tv = null; dot.style.display = "none";
-        if (e.type === "pointerup" && !t.acted) {
+        t.id = null; dot.style.display = "none";
+        if (e.type !== "pointerup") { A.tv = null; A.tvl = null; if (t.charging && A.wd) A.wd[0] = null; return; }
+        if (t.charging) {                                          // nabitá střela: pustit = výstřel, boční posun prstu = roh branky
+            const dxs = t.p.x - t.o.x, side = Math.abs(dxs) > 25 ? Math.sign(dxs) : 0;
+            A.tv = null; A.tvl = null; arcAction(side, 0); arcTouchLabel("STŘELA"); return;
+        }
+        if (!t.acted && (t.moved >= 22 || performance.now() - t.t0 >= 280) && A.state === "play" && arcHumT(0) && arcAimRelease(t)) { A.tv = null; A.tvl = null; return; }
+        if (!t.acted) {
             const dur = performance.now() - t.t0, dx = t.p.x - t.p0.x, dy = t.p.y - t.p0.y, len = Math.hypot(dx, dy);
-            if (t.moved < 22 && dur < 280) arcTouchTap(t.p);
-            else if (dur < 380 && len >= 55 && len / (dur / 1000) >= 300 && (A.state === "play" || A.state === "so")) arcTouchSwipe(dx, dy, len / (dur / 1000));   // akce až po rychlém švihnutí a pustění prstu; tažení při jízdě nic nespustí
+            if (t.moved < 22 && dur < 280) { A.tv = null; A.tvl = null; arcTouchTap(t.p); }
+            else if (dur < 300 && (A.state === "play" || A.state === "so")) {   // přihrávka švihem: celý dotyk je krátký a těsně před pustěním rychlý (pomalé tažení při jízdě a pustění nic nenahraje)
+                const o = t.hist[0], hx = t.p.x - o.p.x, hy = t.p.y - o.p.y, hl = Math.hypot(hx, hy), hs = hl / Math.max(0.04, (performance.now() - o.t) / 1000);
+                if (len >= 55 && hl >= 55 && hs >= 700 && arcTouchSwipe(hx, hy, hs, false)) { A.tv = null; A.tvl = null; }
+            }
         }
     };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
     cv.addEventListener("contextmenu", e => e.preventDefault());
 }
+// pustění prstu při jízdě s pukem: když směr jízdy míří na spoluhráče, nahraje mu; když míří na soupeřovu branku, vystřelí; jinak se jen dojede
+function arcAimRelease(t) {
+    const A = arc, s = arcCtl(0), P = A.puck; if (!s || P.owner !== s || s.goalie) return false;
+    const dx = t.p.x - t.o.x, dy = t.p.y - t.o.y, dl = Math.hypot(dx, dy); if (dl < 18) return false;
+    const d = { x: -dy / dl, y: dx / dl }, opp = A.T[1], gx = opp.gx - s.x, gy = ARC.CY - s.y, gl = Math.hypot(gx, gy) || 1, gd = { x: gx / gl, y: gy / gl };
+    const cg = d.x * gd.x + d.y * gd.y, pk = arcPickDir(s, A.T[0], d);
+    let cp = -2; if (pk) { const px = pk.x - s.x, py = pk.y - s.y, pl = Math.hypot(px, py) || 1; cp = (d.x * px + d.y * py) / pl; }
+    if (cg >= 0.88 && cg > cp) {
+        const cr = gd.x * d.y - gd.y * d.x, side = Math.abs(cr) > 0.15 ? Math.sign(cr) : 0;
+        arcAction(side, 0); arcTouchLabel("STŘELA"); return true;
+    }
+    if (pk && cp >= 0.76) { arcPassTo(s, pk, A.T[0], 0.35); P.byMe = 1; arcTouchLabel("PŘIHRÁVKA"); return true; }
+    return false;
+}
 function arcTouchLog(p) { const c = arc.lcam || { z: 1, ox: 0, oy: 0 }; return { x: ARC_TY - (p.y - c.oy) / c.z, y: (p.x - c.ox) / c.z }; }
 function arcTouchLabel(txt) { const d = arc && arc.tdot; if (!d) return; d.textContent = txt; clearTimeout(d._lt); d._lt = setTimeout(() => { d.textContent = ""; }, 450); }
-function arcTouchSwipe(dx, dy, sp) {
+// vypíchnutí puku: povede se jen při kontaktu s nositelem a ne vždy (záleží na síle hráčů, kličkující soupeř se hůř vypichuje)
+function arcPoke(s) {
+    const A = arc, P = A.puck, o = P.owner; if (!o || o.ti === s.ti || o.goalie || (s.pokeCd || 0) > A.time) return false;
+    s.pokeCd = A.time + 0.8;
+    if (Math.hypot(o.x - s.x, o.y - s.y) > 30) { s.stun = Math.max(s.stun || 0, 0.18); return false; }
+    const pr = Math.max(0.12, Math.min(0.8, 0.5 * Math.pow(s.ovr / o.ovr, 2) * (Math.abs(o.dk || 0) > 0.3 ? 0.6 : 1) * (o.nosteal > 0 ? 0.5 : 1)));
+    if (Math.random() < pr) { o.nosteal = 0.6; s.nosteal = 0.5; arcGive(s); arcFxBurst(P.x, P.y, 6, ["#ffffff", "#bae6fd"], 70, 0.25); return true; }
+    s.stun = Math.max(s.stun || 0, 0.3); return false;
+}
+function arcTouchSwipe(dx, dy, sp, fromHold) {
     const A = arc; if (!A || !arcHumT(0)) return false; const s = arcCtl(0); if (!s) return false;
-    const P = A.puck, len = Math.hypot(dx, dy) || 1, up = -dy / len, side = Math.abs(dx) / len > 0.3 ? Math.sign(dx) : 0;
+    const P = A.puck, len = Math.hypot(dx, dy) || 1, d = { x: -dy / len, y: dx / len };   // směr v souřadnicích hřiště
     const gk = P.owner && P.owner.goalie && P.owner.ti === 0, has = P.owner === s || gk;
-    if (up > 0.64) {                                   // nahoru: střela / hit / výhoz brankáře
-        if (!has && len < 95) return false;
-        arcAction(side, 0); arcTouchLabel(has ? (gk ? "VÝHOZ" : "STŘELA") : "HIT"); return true;
+    if (A.state !== "play") return false;
+    if (gk) { if (fromHold) return false; A.tvHint = d; arcRT(0); A.tvHint = null; arcTouchLabel("PŘIHRÁVKA"); return true; }
+    if (has) {
+        if (fromHold) {                                          // klička: rychlý boční ťuk vůči směru jízdy
+            const cr = s.fx * d.y - s.fy * d.x; if (Math.abs(cr) < 0.6) return false;
+            A.tdk = Math.sign(cr); A.tdkT = 0.16; arcTouchLabel("KLIČKA"); return true;
+        }
+        arcPassDir(s, A.T[0], d, Math.max(0, Math.min(1, (sp - 500) / 1500))); P.byMe = 1; arcTouchLabel("PŘIHRÁVKA"); return true;
     }
-    if (!has || A.state !== "play") return false;
-    const h = { x: -dy / len, y: dx / len }, pw = Math.max(0, Math.min(1, (sp - 500) / 1500));
-    if (gk) { A.tvHint = h; arcRT(0); A.tvHint = null; arcTouchLabel("PŘIHRÁVKA"); return true; }
-    arcPassDir(s, A.T[0], h, pw); P.byMe = 1;
-    arcTouchLabel("PŘIHRÁVKA"); return true;
+    // bez puku: hit jen směrem k soupeři (nejbližší soupeř do 120 jednotek ve směru švihu)
+    let tg = null, bd = 120;
+    A.T[1].sk.forEach(o => { const ox = o.x - s.x, oy = o.y - s.y, od = Math.hypot(ox, oy); if (od < bd && (ox * d.x + oy * d.y) / (od || 1) > 0.5) { bd = od; tg = o; } });
+    if (!tg) return false;
+    const od = Math.hypot(tg.x - s.x, tg.y - s.y) || 1; s.fx = (tg.x - s.x) / od; s.fy = (tg.y - s.y) / od;
+    arcHit(s); arcTouchLabel("HIT"); return true;
 }
 function arcTouchTap(p) {
     const A = arc; if (!A || A.state !== "play" || !arcHumT(0)) return; const s = arcCtl(0); if (!s) return;
     const q = arcTouchLog(p), P = A.puck, o = P.owner; let mate = null, bd = 48;
-    A.T[0].sk.forEach(m => { if (m === s) return; const d = Math.hypot(m.x - q.x, m.y - q.y); if (d < bd) { bd = d; mate = m; } });
+    A.T[0].sk.forEach(m => { if (m === s) return; const dd = Math.hypot(m.x - q.x, m.y - q.y); if (dd < bd) { bd = dd; mate = m; } });
     const gk = o && o.goalie && o.ti === 0;
-    if (o === s || gk) {                                  // s pukem: klepnutí = přihrávka (na spoluhráče, nebo směrem ke klepnutí)
+    if (o === s || gk) {                                  // s pukem: klepnutí = přihrávka (na spoluhráče / směrem klepnutí / při klepnutí na sebe nejlepší volný)
         if (mate && !gk) { arcPassTo(s, mate, A.T[0], 0.3); P.byMe = 1; arcTouchLabel("PŘIHRÁVKA"); return; }
-        const dx = q.x - s.x, dy = q.y - s.y, d = Math.hypot(dx, dy); if (d < 18) return;
-        const h = { x: dx / d, y: dy / d };
-        if (gk) { A.tvHint = h; arcRT(0); A.tvHint = null; } else { arcPassDir(s, A.T[0], h, 0.2); P.byMe = 1; }
-        arcTouchLabel("PŘIHRÁVKA"); return;
+        const dx = q.x - s.x, dy = q.y - s.y, d = Math.hypot(dx, dy);
+        if (gk) { A.tvHint = d < 18 ? null : { x: dx / d, y: dy / d }; arcRT(0); A.tvHint = null; arcTouchLabel("PŘIHRÁVKA"); return; }
+        if (d < 18) { arcRT(0); arcTouchLabel("PŘIHRÁVKA"); return; }
+        arcPassDir(s, A.T[0], { x: dx / d, y: dy / d }, 0.2); P.byMe = 1; arcTouchLabel("PŘIHRÁVKA"); return;
     }
     if (mate && !A.bap) { arcSetCtl(0, mate); return; }   // klepnutí na hráče = přepnutí
     if (A.bap) { arcRT(0); return; }                      // Be a Pro: vyžádání přihrávky
-    if (!(o && o.ti === 0)) { arcAction(0, 0); arcTouchLabel("HIT"); }   // puk drží soupeř / volný: bodyček
+    if (o && o.ti !== 0) { if (arcPoke(s)) arcTouchLabel("PUK!"); else arcTouchLabel("MINUL"); }   // klepnutí v obraně = vypíchnutí puku
 }
 function arcTouchTick(dt) {
     const A = arc; if (!A || !A.tch) return;
     const t = A.tch, s = arcCtl(0), live = (A.state === "play" || A.state === "so") && arcHumT(0) && s;
+    A.tdkT = Math.max(0, (A.tdkT || 0) - dt); if (!A.tdkT) A.tdk = 0;
+    let dd = 0;
     if (t.id !== null && live && t.o) {
         let dx = t.p.x - t.o.x, dy = t.p.y - t.o.y; const d = Math.hypot(dx, dy);
         if (d > 70) { const k = (d - 70) / d; t.o.x += dx * k; t.o.y += dy * k; dx = t.p.x - t.o.x; dy = t.p.y - t.o.y; }   // střed "páky" se táhne za prstem, zatáčení je snadné
-        const dd = Math.hypot(dx, dy), m = dd < 10 ? 0 : Math.min(1, (dd - 10) / 50);
-        A.tv = m ? { x: -dy / dd * m, y: dx / dd * m } : { x: 0, y: 0 };
-    } else A.tv = null;
+        dd = Math.hypot(dx, dy); const m = dd < 10 ? 0 : Math.min(1, (dd - 10) / 55);
+        A.tv = m ? { x: -dy / dd * m, y: dx / dd * m } : { x: 0, y: 0 }; A.tvl = m ? A.tv : null;
+    } else if (A.tvl && live && A.state === "play") {   // setrvačnost po pustění prstu
+        const k = Math.exp(-dt * 4.5); A.tvl = { x: A.tvl.x * k, y: A.tvl.y * k };
+        if (Math.hypot(A.tvl.x, A.tvl.y) < 0.12) { A.tvl = null; A.tv = null; } else A.tv = A.tvl;
+    } else { A.tv = null; if (!live) A.tvl = null; }
+    // nabíjení střely: s pukem podržet prst na místě (hráč stojí)
+    if (t.id !== null && live && !t.acted) {
+        const has = A.puck.owner === s && !s.goalie;
+        if (has && !t.charging && t.moved < 12 && dd < 10 && performance.now() - t.t0 > 280) { arcWindStart(0); if (A.wd && A.wd[0]) { t.charging = true; arcTouchLabel("NABÍJÍM"); } }
+        const w = A.wd && A.wd[0];
+        if (t.charging) {
+            if (!w || A.puck.owner !== s) t.charging = false;
+            else if (A.tdot) { A.tdot.style.transform = "translate(-50%,-50%) scale(" + (1 + Math.min(1, w.t / 0.8) * 0.9).toFixed(2) + ")"; if (w.t > 0.8) A.tdot.style.borderColor = "#f87171"; }
+        }
+    }
     // přepnutí jen ve chvíli, kdy puk získá jiný hráč mého týmu
     if (A.touchOn && !A.bap && !A.human2 && A.state === "play" && live) { const o = A.puck.owner; if (o && o.ti === 0 && !o.goalie && o !== s) arcSetCtl(0, o); }
 }
 let _arcKd = null, _arcKu = null;
-function startArcade(h, a) {
+function startArcade(h, a, pre) {
     if (arc) arcCleanup();
     arcNew(h, a, {});
+    if (pre) { arc.pre = pre; arc.score = pre.score.slice(); arc.shots = pre.shots.slice(); arc.saves = [Math.max(0, pre.shots[1] - pre.score[1]), Math.max(0, pre.shots[0] - pre.score[0])]; arc.per = pre.per; arc.clock = pre.clock; }
     const ov = document.createElement("div"); ov.id = "arc-ov";
     ov.style.cssText = "position:fixed;inset:0;z-index:99998;background:#0b1220;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;box-sizing:border-box;";
     ov.innerHTML = `<style>
@@ -5032,8 +5137,8 @@ function startArcade(h, a) {
         #arc-intro div[style*="rgba(255,255,255,.06)"]{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(10px);}
         #arc-go{background:linear-gradient(180deg,#34d399,#16a34a) !important;border-radius:999px !important;letter-spacing:1.5px;animation:arcGlow 2s infinite;transition:transform .15s,filter .15s;}
         #arc-go:hover{transform:scale(1.07);filter:brightness(1.12);}
-        .arc-box{position:relative;line-height:0;height:calc(100vh - 24px - 64px * var(--ui-z, 1));aspect-ratio:${ARC_CW}/${ARC_CH};max-width:98vw;}
-        @supports (height:100dvh){.arc-box{height:calc(100dvh - 24px - 64px * var(--ui-z, 1));}}
+        .arc-box{position:relative;line-height:0;height:calc(100vh - 24px - 64px * var(--uiz-arc, 1));aspect-ratio:${ARC_CW}/${ARC_CH};max-width:98vw;}
+        @supports (height:100dvh){.arc-box{height:calc(100dvh - 24px - 64px * var(--uiz-arc, 1));}}
         #arc-ov{touch-action:none;-webkit-user-select:none;user-select:none;}
         #arc-ov #arc-intro{touch-action:pan-y;}
         #arc-rot{display:none;}
@@ -5057,13 +5162,13 @@ function startArcade(h, a) {
                 <b>Ovladače:</b> první připojený = P1, druhý = P2 (P2 střílí švihnutím páky dolů).</div>
             <div style="font-size:14px;"><b>Útočíš nahoru ▲.</b> Hraje se 3 třetiny, každá trvá 1 minutu (15 herních minut), mezi nimi přestávka.</div>
             <div style="font-size:14px;text-align:left;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 14px;">
-                <b>📱 Telefon / tablet (dotyk):</b><br>drž prst kdekoli na hřišti a táhni jím – hráč jede tím směrem (jako páka), pustíš = zastaví<br>s pukem: prst drž a táhni = jízda. Když tažení <b>zrychlíš</b> (nebo uděláš rychlý švih): <b>nahoru</b> k soupeřově brance = střela (šikmo = roh branky), <b>do strany</b> = přihrávka tím směrem; krátké <b>klepnutí</b> = přihrávka (na spoluhráče, nebo směrem, kam klepneš)<br>bez puku: klepnutí do prázdna nebo švih nahoru = bodyček (hit), klepnutím na hráče se na něj přepneš; sám tě hra přepne, až když puk získá spoluhráč<br>buly: klepni ve chvíli, kdy míček dopadne<br>mezi třetinami / po gólu: klepnutím na hřiště přeskočíš<br><br><b>Přihrávka:</b> páka určí směr – na spoluhráče, nebo do prázdna. Po přihrávce se automaticky přepneš na příjemce, který se k ní připraví, a střela ho nechá vystřelit z první.<br>Jinak se hráči sami nepřepínají, přepínáš jen ty (RT).<br><br>
+                <b>📱 Telefon / tablet (dotyk):</b><br>prst drž a táhni = hráč jede tím směrem (jako páka, rychlost podle délky tahu); po pustění ještě chvíli dojíždí<br>s pukem: <b>podrž prst na místě</b> = nabíjení střely, <b>pusť</b> = výstřel (před puštěním posuň prst do strany = roh branky) · <b>pustění prstu při jízdě</b>: míří-li směr jízdy na spoluhráče, nahraje mu, míří-li na soupeřovu branku, vystřelí (jinak jen dojedeš) · <b>klepnutí</b> nebo rychlý švih = přihrávka (na spoluhráče / směrem švihu) · při jízdě rychlý <b>boční ťuk</b> = klička<br>bez puku: <b>klepnutí</b> = vypíchnutí puku (musíš být u soupeře, nemusí se povést) · rychlý švih směrem k soupeři = <b>hit</b> · klepnutím na hráče se na něj přepneš, sám tě hra přepne, až když puk získá spoluhráč<br>buly: klepni ve chvíli, kdy míček dopadne · mezi třetinami / po gólu klepnutím přeskočíš<br><br><b>Přihrávka:</b> páka určí směr – na spoluhráče, nebo do prázdna. Po přihrávce se automaticky přepneš na příjemce, který se k ní připraví, a střela ho nechá vystřelit z první.<br>Jinak se hráči sami nepřepínají, přepínáš jen ty (RT).<br><br>
                 <b>Buly:</b> rozhodčí pustí míček. Až dopadne na podlahu, rychle stáhni pravou páku dolů (klávesnice: ↓ nebo mezerník). Předčasně nebo pozdě = buly prohraješ.<br><br>
                 <b>Ovladač (Xbox):</b><br>levá páka – jízda<br>pravá páka švihnout nahoru – střela, bez míčku hit (vlevo/vpravo nahoru = roh branky)<br>RT – přihrávka, bez míčku přepnutí hráče<br><br>
                 <b>Klávesnice:</b><br>šipky / WASD – jízda<br>mezerník – střela / hit<br>F nebo Shift – přihrávka / přepnutí hráče<br>P – pauza</div>
             <button id="arc-go" style="background:#22c55e;color:#fff;border:0;border-radius:8px;padding:12px 34px;font-size:18px;font-weight:700;cursor:pointer;">ZAČÍT ZÁPAS</button>
         </div></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;zoom:var(--ui-z, 1);">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;zoom:var(--uiz-arc, 1);">
             <button id="arc-pause" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer;">⏸ Pauza</button>
             <button id="arc-sub" style="display:none;background:#d97706;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700;">🔄 Střídat</button>
             <button id="arc-snd" style="background:#0f766e;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer;">🔊 Zvuk</button>
@@ -5073,6 +5178,7 @@ function startArcade(h, a) {
     document.body.appendChild(ov);
     window.__bapArc = false; try { bapArcInit(); } catch (e) { console.error(e); }
     if (arc && arc.bap) { window.__bapArc = true; try { const row = ov.querySelector('[data-k="mode"]'); if (row) row.parentNode.style.display = "none"; const tt = ov.querySelector("#arc-intro > div"); if (tt) { tt.textContent = "🌟 BE A PRO – " + db.bap.name; const r = arc.bap.role; tt.insertAdjacentHTML("afterend", `<div style="font-size:15px;color:#fbbf24">Role: <b>${r.label}</b> – na ledě ${r.txt}. Ovládáš jen svého hráče, ostatní hrají sami.<br><b>RT / F</b> (bez puku) = vyžádej si přihrávku od spoluhráče.</div>`); } } catch (e) {} }
+    if (pre) { try { const tt = ov.querySelector("#arc-intro > div"); if (tt) { tt.textContent = "🎮 VSTUPUJEŠ DO ZÁPASU"; const ck = Math.ceil(pre.clock), mm = Math.floor(ck / 60), ss = String(ck % 60).padStart(2, "0"); tt.insertAdjacentHTML("afterend", `<div style="font-size:15px;color:#fbbf24">Stav <b>${pre.score[0]} : ${pre.score[1]}</b> · ${pre.per}. třetina, zbývá ${mm}:${ss}<br>Hra pokračuje buly. Až budeš chtít, <b>Dosimulovat zbytek</b> to rychle dopočítá.</div>`); } const go = ov.querySelector("#arc-go"); if (go) go.textContent = "POKRAČOVAT VE HŘE"; } catch (e) { } }
     arc.ctx = document.getElementById("arc-cv").getContext("2d"); arcTouchInit(document.getElementById("arc-cv"), document.getElementById("arc-cv").parentNode);
     arc.logos = arc.teams.map(tn => { const im = new Image(); im.src = db.teams[tn].logo; return im; });
     document.getElementById("arc-go").onclick = arcStartGame;
@@ -5148,6 +5254,7 @@ function arcFinish() {
     const po = db.playoffStage > 0;
     const ratings = {}, matchGoals = {};
     [h, a].forEach(tn => db.teams[tn].roster.forEach(p => { ratings[p.n] = 6.0 + (Math.random() * 0.4 - 0.2); }));
+    if (A.pre) { Object.keys(A.pre.ratings || {}).forEach(n => { ratings[n] = A.pre.ratings[n]; }); Object.assign(matchGoals, A.pre.matchGoals || {}); }   // vstup do zápasu z pomalé simulace
     const bump = (n, v) => { if (ratings[n] !== undefined) ratings[n] = Math.min(10, ratings[n] + v); };
     evs.forEach(ev => {
         const s = ev.scorer; if (po) s.po_g++; else s.g++;
@@ -5205,7 +5312,7 @@ function arcFinish() {
 }
 
 function startMatch(opp) {
-    window.__liveOver = false;
+    window.__liveOver = false; window._liveFast = false;
     window.currentMatchOpponent = opp;
     prepareMatchTactics(userIsHomeNow() ? db.userTeam : opp, userIsHomeNow() ? opp : db.userTeam, true);
     selectedPlayerIdx = null; 
@@ -5284,7 +5391,28 @@ function updateLiveBadgeUI(playerName, rating) {
     }
 }
 
+function liveCtlHtml(h, a) {
+    const m = liveSimData ? liveSimData.minute : 0;
+    if (m >= 45) return "";
+    return `<button class="btn play-btn" style="background:#f59e0b" onclick="liveEnterArcade('${h}','${a}')">🎮 VSTOUPIT DO ZÁPASU</button><button class="btn play-btn" style="background:#2563eb" onclick="liveSkipToEnd('${h}','${a}')">⏩ PŘEJÍT K VÝSLEDKU</button>`;
+}
+function liveEnterArcade(h, a) {
+    const L = liveSimData; if (!L || L.minute >= 45) return;
+    clearInterval(liveSimInterval); window._liveFast = false;
+    const m = L.minute, uH = db.userTeam === h;
+    const pre = { minute: m, per: Math.min(3, Math.floor(m / 15) + 1), clock: ARC.PER * (1 - (m % 15) / 15),
+        score: uH ? [L.hS, L.aS] : [L.aS, L.hS], shots: uH ? [L.hSh, L.aSh] : [L.aSh, L.hSh],
+        ratings: Object.assign({}, L.ratings), matchGoals: Object.assign({}, L.matchGoals) };
+    liveSimData = null;
+    startArcade(h, a, pre);
+}
+function liveSkipToEnd(h, a) {
+    window._liveFast = true;
+    const bc = document.getElementById('button-container'); if (bc) bc.innerHTML = '<p>Dosimuluji zápas...</p>';
+    startLiveMatch(h, a);
+}
 function startLiveMatch(h, a) {
+    clearInterval(liveSimInterval);
     document.getElementById('button-container').innerHTML = '<p>Zápas probíhá...</p>';
     
     optimizeAILineup(h);
@@ -5330,8 +5458,9 @@ function startLiveMatch(h, a) {
         document.getElementById('side-goals').innerHTML = `<div class="goal-log"><h3>GÓLY A UDÁLOSTI </h3></div>`;
     }
 
+    document.getElementById('button-container').innerHTML = '<p>Zápas probíhá...</p>' + liveCtlHtml(h, a);
     const finishLive = () => {
-        window.__liveOver = true;
+        window.__liveOver = true; window._liveFast = false;
         clearInterval(liveSimInterval);
         const completeLive = (t, shRes) => {
             let tieType = "";
@@ -5418,7 +5547,7 @@ function startLiveMatch(h, a) {
     };
     if (liveSimData.minute >= 45) { finishLive(); return; }
 
-    liveSimInterval = setInterval(() => {
+    window._liveTick = () => {
         liveSimData.minute += 1;
         
         // AI ve 3. třetině reaguje na stav zápasu (prohrává = tlačí, vede = zavírá hru)
@@ -5589,7 +5718,9 @@ function startLiveMatch(h, a) {
             const btnTxt = m < 45 ? "POKRAČOVAT DO DALŠÍ TŘETINY " : "POKRAČOVAT: ROZHODNUTÍ REMÍZY ";
             document.getElementById('button-container').innerHTML = `
                 <button class="btn play-btn" style="background: #ff6600;" onclick="startLiveMatch('${h}', '${a}')">${btnTxt}</button>
+                ${liveCtlHtml(h, a)}
             `;
+            if (window._liveFast) setTimeout(() => { if (liveSimData) startLiveMatch(h, a); }, 30);
             return;
         }
 
@@ -5625,7 +5756,8 @@ function startLiveMatch(h, a) {
             }
         }
         // (konec zápasu se řeší až po pauze po 3. třetině – viz finishLive)
-    }, 400);
+    };
+    liveSimInterval = setInterval(window._liveTick, window._liveFast ? 6 : 400);
 }
 
 function resolveMatch(h, a) {
