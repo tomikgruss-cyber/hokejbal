@@ -1,0 +1,129 @@
+/* Vzhled hlavního menu. Texty a obrázky se mění v menu.js. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Barlow:wght@400;500;600&display=swap");
+#mm {
+    --zl: #FFC400; --popis: #B8C4D6; --sklo: rgba(20, 40, 80, .55); --ease: cubic-bezier(.2, .8, .2, 1); --tx: 1;
+    --nadpis: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif; --text: "Barlow", "Segoe UI", sans-serif;
+}
+
+/* ---------- pozadí ---------- */
+#mm { background: #060B18; }
+.mnu-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, #0D1B3A, #060B18 85%); }
+.mnu-rink { position: absolute; inset: -4%; width: 108%; height: 108%; opacity: .1; animation: mnu-pluj 36s ease-in-out infinite alternate; }
+.mnu-spot { position: absolute; left: -10%; right: -10%; top: -45%; height: 130%; background: radial-gradient(ellipse at 50% 12%, rgba(120, 170, 255, .34), rgba(70, 120, 220, .12) 38%, transparent 66%); animation: mnu-svetlo 18s ease-in-out infinite alternate; }
+.mnu-dust { position: absolute; border-radius: 50%; background: #dbe8ff; opacity: 0; animation: mnu-prach 14s linear infinite; }
+@keyframes mnu-pluj { from { transform: translate3d(-1.2%, 0, 0) scale(1); } to { transform: translate3d(1.2%, -1%, 0) scale(1.05); } }
+@keyframes mnu-svetlo { from { transform: translate3d(-3%, 0, 0); opacity: .8; } to { transform: translate3d(3%, 0, 0); opacity: 1; } }
+@keyframes mnu-prach { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 20%, 70% { opacity: .38; } 100% { transform: translate3d(34px, 130px, 0); opacity: 0; } }
+
+/* ---------- rozvržení ---------- */
+.mnu { position: relative; box-sizing: border-box; min-height: 100%; height: 100%; padding: 26px 56px 18px; display: flex; flex-direction: column; gap: 22px; font-family: var(--text); color: #fff; }
+.mnu-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex: 0 0 auto; }
+.mnu-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 30px; }
+.mnu-grid { display: grid; min-height: 0; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.mnu-c { min-width: 0; min-height: 0; } .mnu-c.mnu-hero { grid-column: 1 / 8; grid-row: 1 / 4; } .mnu-c.mnu-stredni { grid-column: 8 / 13; } .mnu-c.mnu-mala { grid-column: span 3; grid-row: 4; }
+
+/* ---------- logo ---------- */
+.mnu-logo { position: relative; display: flex; align-items: center; transform: skewX(-8deg); font: italic 800 62px/1 var(--nadpis); letter-spacing: 1px; text-shadow: 0 4px 18px rgba(0, 0, 0, .5); padding-bottom: 9px; }
+.mnu-logo i { width: 43px; height: 43px; margin: 2px 4px 0; border-radius: 50%; transform: skewX(8deg); background: radial-gradient(circle at 34% 28%, #ffd9a8, #ff8a1f 34%, #e85d04 68%, #9a3503); box-shadow: 0 4px 14px rgba(255, 120, 20, .45); }
+.mnu-logo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, var(--zl) 72%, transparent); }
+
+/* ---------- profil a nastavení ---------- */
+.mnu-prof { display: flex; align-items: stretch; gap: 12px; min-width: 0; }
+#mm .mnu-team, #mm .mnu-gear { border-radius: 6px; background: var(--sklo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); outline: 3px solid transparent; outline-offset: 0; }
+#mm .mnu-team { display: flex; align-items: center; gap: 14px; padding: 8px 20px 8px 12px; text-align: left; min-width: 0; } #mm .mnu-team.prazdny { padding: 0 20px; color: var(--popis); font-size: calc(16px * var(--tx)); }
+.mnu-team img { width: 54px; height: 54px; object-fit: contain; } .mnu-team > div { min-width: 0; } #mm .mnu-team b { display: block; font: 800 calc(25px * var(--tx))/1.05 var(--nadpis); text-transform: uppercase; } #mm .mnu-team small { display: block; font-size: calc(16px * var(--tx)); line-height: 1.2; color: var(--popis); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mm .mnu-gear { width: 72px; min-height: 60px; display: grid; place-items: center; } .mnu-gear svg { width: 34px; height: 34px; fill: #fff; transition: transform .25s var(--ease); } .mnu-gear.fo svg { transform: rotate(45deg); fill: var(--zl); }
+#mm .mnu-team.fo, #mm .mnu-gear.fo { outline-color: var(--zl); }
+
+.mnu-kb { margin-left: 4px; padding: 3px 10px; border-radius: 6px; background: rgba(184, 196, 214, .22); color: #fff; font: 600 18px/1.3 var(--text); } #mm .mnu-uloz.fo svg { transform: scale(1.12); }
+
+/* ---------- dlaždice ---------- */
+#mm .mnu-t { position: relative; display: block; width: 100%; height: 100%; border-radius: 6px; text-align: left; outline: none !important; transition: transform .22s var(--ease); }
+#mm .mnu-t.fo { transform: scale(1.05); z-index: 3; }
+.mnu-c:has(.fo) { position: relative; z-index: 3; }
+.mnu-t::after { content: ""; position: absolute; inset: 0; border-radius: 6px; border: 3px solid var(--zl); box-shadow: 0 0 30px rgba(255, 196, 0, .45); opacity: 0; transition: opacity .2s var(--ease); pointer-events: none; }
+.mnu-t.fo::after { opacity: 1; }
+.mnu-m { position: absolute; inset: 0; overflow: hidden; border-radius: 6px; background: #14284f; } .mnu-m img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mnu-m .off { filter: brightness(.7) saturate(.8); } .mnu-m .on { opacity: 0; transition: opacity .22s var(--ease); animation: mnu-burns 9s ease-in-out infinite alternate paused; } .fo .mnu-m .on { opacity: 1; animation-play-state: running; }
+.mnu-m::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4, 8, 20, .95), rgba(4, 8, 20, .72) 28%, transparent 66%); }
+@keyframes mnu-burns { from { transform: scale(1); } to { transform: scale(1.12); } }
+.mnu-tt { position: absolute; left: 18px; right: 14px; bottom: 13px; }
+#mm .mnu-tt b { display: block; transform: skewX(-6deg); transform-origin: 0 100%; font: 800 calc(34px * var(--tx))/1 var(--nadpis); text-transform: uppercase; text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
+#mm .mnu-tt small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 5px; font-size: calc(16px * var(--tx)); line-height: 1.25; color: #d3dcea; text-shadow: 0 1px 6px #000; }
+#mm .mnu-mala .mnu-tt b { font-size: calc(30px * var(--tx)); } #mm .mnu-mala .mnu-tt { left: 14px; right: 10px; bottom: 10px; }
+#mm .mnu-hero .mnu-tt { left: 26px; bottom: 24px; } #mm .mnu-hero .mnu-tt b { font-size: calc(64px * var(--tx)); } #mm .mnu-hero .mnu-tt small { font-size: calc(19px * var(--tx)); line-height: 1.4; margin-top: 8px; }
+
+/* ---------- náhled vpravo ---------- */
+.mnu-pv { position: relative; min-height: 0; overflow: hidden; border-radius: 6px; background: var(--sklo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.mnu-l { position: absolute; inset: 0; display: flex; flex-direction: column; background: #0f2148; animation: mnu-prolni .25s var(--ease) both; }
+.mnu-im { position: relative; flex: 1; min-height: 0; overflow: hidden; } .mnu-im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: mnu-posun .6s var(--ease) both; }
+.mnu-im::after { content: ""; position: absolute; inset: 50% 0 -1px; background: linear-gradient(0deg, #0f2148, transparent); }
+.mnu-tx { position: relative; flex: 0 0 auto; padding: 0 30px 28px; margin-top: -34px; }
+#mm .mnu-tx h2 { color: #fff; border: 0; padding: 0; margin: 0 0 12px; transform: skewX(-6deg); transform-origin: 0 100%; font: 800 calc(62px * var(--tx))/.95 var(--nadpis); text-transform: uppercase; text-shadow: 0 3px 16px rgba(0, 0, 0, .6); }
+.mnu-tx p { margin: 0 0 10px; font-size: calc(19px * var(--tx)); line-height: 1.4; color: var(--popis); } .mnu-tx .mnu-save { color: var(--zl); font-weight: 500; }
+.mnu-det { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; } .mnu-det span { padding: 6px 14px; border-radius: 4px; background: rgba(120, 160, 230, .2); font-size: calc(17px * var(--tx)); font-weight: 600; }
+@keyframes mnu-prolni { from { opacity: 0; } } @keyframes mnu-posun { from { transform: translate3d(34px, 0, 0) scale(1.08); } to { transform: translate3d(0, 0, 0) scale(1.02); } }
+
+/* ---------- dolní lišta ---------- */
+.mnu-ft { flex: 0 0 auto; display: flex; align-items: center; gap: 28px; font-size: calc(17px * var(--tx)); color: var(--popis); }
+#mm .mnu-k { display: flex; align-items: center; gap: 6px; font: 500 calc(17px * var(--tx))/1.2 var(--text); color: var(--popis); } .mnu-k kbd { min-width: 16px; padding: 3px 8px; border-radius: 4px; background: rgba(184, 196, 214, .2); color: #fff; font: 600 .9em var(--text); text-align: center; } .mnu-k svg { width: 22px; height: 22px; fill: #fff; } #mm .mnu-set:hover { color: #fff; }
+.mnu-podpis { margin-left: auto; font-size: 14px; opacity: .45; }
+
+/* ---------- úvodní animace (jen poprvé po spuštění) ---------- */
+.mnu-uvod .mnu-logo { animation: mnu-logo .55s var(--ease) both; } .mnu-uvod .mnu-prof, .mnu-uvod .mnu-ft { animation: mnu-prolni .5s .3s both; } .mnu-uvod .mnu-c { animation: mnu-naskoc .42s calc(.15s + var(--i) * 60ms) var(--ease) both; } .mnu-uvod .mnu-pv { animation: mnu-prolni .6s .45s both; }
+@keyframes mnu-logo { from { transform: translate3d(0, -110px, 0) skewX(-8deg); opacity: 0; } } @keyframes mnu-naskoc { from { transform: translate3d(0, 34px, 0) scale(.96); opacity: 0; } }
+
+/* ---------- malé okno na šířku: dlaždice přes celou šířku, bez náhledu ---------- */
+#mm.sm .mnu { padding: 16px 26px 12px; gap: 14px; } #mm.sm .mnu-main { grid-template-columns: 1fr; } #mm.sm .mnu-pv { display: none; } #mm.sm .mnu-logo { font-size: 46px; } #mm.sm .mnu-logo i { width: 32px; height: 32px; } #mm.sm .mnu-tt b { font-size: calc(28px * var(--tx)); } #mm.sm .mnu-hero .mnu-tt b { font-size: calc(56px * var(--tx)); }
+
+/* ---------- telefon na výšku: pod sebou, dá se posouvat ---------- */
+#mm.pt .mnu { height: auto; padding: 18px 18px 24px; gap: 18px; } #mm.pt .mnu-top { flex-direction: column; align-items: stretch; } #mm.pt .mnu-logo { align-self: flex-start; font-size: 50px; } #mm.pt .mnu-logo i { width: 35px; height: 35px; } #mm.pt .mnu-team { flex: 1; } #mm.pt .mnu-gear { width: 64px; flex: 0 0 auto; }
+#mm.pt .mnu-main, #mm.pt .mnu-grid { display: flex; flex-direction: column; } #mm.pt .mnu-pv { display: none; } #mm.pt .mnu-c { height: 124px; } #mm.pt .mnu-c.mnu-hero { height: 250px; } #mm.pt .mnu-c.mnu-mala { height: 108px; } #mm.pt .mnu-t.fo { transform: scale(1.02); } #mm.pt .mnu-hero .mnu-tt b { font-size: calc(56px * var(--tx)); } #mm.pt .mnu-k:not(.mnu-set) { display: none; }
+
+@media (prefers-reduced-motion: reduce) { #mm .mnu-bg *, #mm .mnu, #mm .mnu * { animation: none !important; transition: none !important; } .mnu-dust { display: none; } }
+
+/* ---------- karty rozehraných kariér ---------- */
+.kar-g{position:absolute;left:0;right:0;top:112px;bottom:56px;display:flex;flex-wrap:wrap;justify-content:center;align-content:safe center;gap:22px;padding:12px 40px;box-sizing:border-box;overflow:auto;scrollbar-width:thin;}
+.kar-c{position:relative;flex:none;width:400px;min-height:330px;box-sizing:border-box;border-radius:16px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(155deg,color-mix(in srgb,var(--c) 58%,#081126),color-mix(in srgb,var(--c) 14%,#081126) 62%) !important;box-shadow:0 12px 28px rgba(0,0,0,.45);}
+.kar-in{position:relative;padding:20px 22px 0;} .kar-bg{position:absolute;right:-50px;top:-34px;width:270px;height:270px;object-fit:contain;opacity:.13;} .kar-lg{position:relative;display:block;width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));}
+.kar-tx{position:absolute;left:148px;right:56px;top:20px;height:112px;display:flex;flex-direction:column;justify-content:center;} #mm .kar-tx small{font-size:16px;color:#dbe4f0;} .kar-tx h2{margin:2px 0 0;padding:0;border:0;display:block;font:400 38px/.95 "Bebas Neue",Oswald,sans-serif;color:#fff;overflow-wrap:anywhere;text-shadow:0 2px 6px rgba(0,0,0,.5);}
+.kar-c3{position:relative;display:flex;justify-content:space-between;gap:10px;margin-top:16px;} .kar-c3 b{display:block;font:400 36px/1 "Bebas Neue",Oswald,sans-serif;color:#fff;white-space:nowrap;} #mm .kar-c3 small{font-size:14px;color:#c3d0e4;white-space:nowrap;}
+.kar-st{position:relative;display:flex;justify-content:space-between;margin-top:14px;font-size:17px;font-weight:600;} .kar-st em{font-style:normal;color:#fde047;} .kar-pr{position:relative;height:7px;margin-top:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;} .kar-pr i{display:block;height:100%;border-radius:4px;background:#fbbf24;}
+.kar-f{position:relative;display:flex;align-items:center;justify-content:space-between;margin:16px 22px 18px;font-size:15px;color:#c3d0e4;} .kar-f .ted{color:#86efac;font-weight:600;} .kar-f strong{padding:7px 18px;border-radius:9px;background:rgba(255,255,255,.16);color:#fff;font-size:17px;font-weight:600;} .kar-c.fo .kar-f strong{background:#16a34a;}
+.kar-x{position:absolute;right:14px;top:14px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:#dbe4f0;background:rgba(0,0,0,.28);} .kar-x svg{width:19px;height:19px;} .kar-x:hover{background:#b91c1c;color:#fff;}
+.kar-n{width:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:rgba(20,38,74,.72) !important;box-shadow:inset 0 0 0 2px rgba(148,178,230,.28);} .kar-n i{font:400 96px/.8 "Bebas Neue",Oswald,sans-serif;font-style:normal;color:#fbbf24;} .kar-n b{font-size:24px;font-weight:600;}
+.kar-tip{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:16px;color:#94a3b8;}
+.kar-o{width:auto;min-height:0;margin:18px 0 12px;padding-bottom:20px;box-shadow:none;}
+#mm.pt .kar-g{position:relative;top:auto;bottom:auto;margin-top:110px;overflow:visible;padding:12px 14px 70px;} #mm.pt .kar-c{width:100%;} #mm.pt .kar-n{min-height:170px;} #mm.pt .kar-tip{display:none;}
+
+/* ---------- výběr v tréninku ---------- */
+.tr-kr{display:flex;gap:8px;margin-left:auto;} .tr-kr span{padding:6px 16px;border-radius:999px;background:rgba(30,52,94,.6);font-size:16px;font-weight:500;color:#94a3b8;} .tr-kr .ok{color:#dbe4f0;} .tr-kr .on{background:#fbbf24;color:#1c1403;font-weight:600;}
+.tr-g{width:820px !important;} .tr-t{flex:1;display:flex;align-items:center;gap:18px;padding:12px 26px;min-width:0;} .tr-t img{width:84px;height:84px;object-fit:contain;} .tr-t b{display:block;font:400 34px/1 "Bebas Neue",Oswald,sans-serif;color:#fff;}
+.tr-c{position:absolute;left:50%;bottom:64px;width:1180px;max-width:calc(100% - 48px);transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end;} #mm .tr-c button{display:flex;flex-direction:column;gap:12px;min-height:204px;padding:18px 20px;border-radius:14px;text-align:left;background:rgba(10,22,48,.9);color:#dbe4f0;} .tr-c svg{width:46px;height:46px;color:#93c5fd;} .tr-c b{display:block;font:400 32px/1 "Bebas Neue",Oswald,sans-serif;color:#fff;} #mm .tr-c small{display:block;margin-top:5px;font-size:15px;line-height:1.3;color:#b8c9e6;} .tr-c em{display:block;margin-top:8px;font-style:normal;font-size:15px;font-weight:600;color:#fde047;min-height:18px;}
+#mm .tr-c .on{background:rgba(16,24,42,.97);box-shadow:0 0 0 3px #fbbf24,0 14px 30px rgba(0,0,0,.5);translate:0 -10px;} #mm .tr-c .on b{color:#fde047;} #mm .tr-c .on small{color:#e6ecf5;} .tr-c .on svg{color:#fbbf24;}
+#mm.pt .tr-kr{display:none;} #mm.pt .tr-c{grid-template-columns:1fr 1fr;gap:10px;bottom:60px;} #mm.pt .tr-c button{min-height:170px;padding:14px;} #mm.pt .tr-g{width:auto !important;}
+
+/* ---------- Ball Ones: výběr hráčů ---------- */
+.oz-fg { position: absolute; left: 0; right: 0; top: 0; height: 62%; overflow: hidden; pointer-events: none; opacity: .55; }
+.oz-w { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.oz { position: relative; min-width: 0; transition: opacity .25s; }
+.oz.ok { cursor: pointer; }
+.oz-kdo { position: absolute; left: 60px; top: 104px; padding: 5px 16px !important; border-radius: 8px; font-size: 18px; font-weight: 600; text-shadow: none; }
+#mm .oz-kdo.p1 { background: #fbbf24; color: #0b1220; } #mm .oz-kdo.p2 { background: #38bdf8; color: #0b1220; } #mm .oz-kdo.ai { background: rgba(15, 23, 42, .85); color: #e2e8f0; }
+.oz.off .oz-kdo { opacity: .45; }
+.oz-ph { left: 50% !important; top: 130px !important; width: 250px !important; transform: translateX(-60%); }
+.oz-in { position: absolute; left: 24px; right: 24px; top: 63.5%; display: flex; flex-direction: column; gap: 8px; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
+.oz:first-child .oz-in { left: 40px; } .oz:last-child .oz-in { right: 40px; }
+.oz-tm { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 20px; font-weight: 600; line-height: 1.15; } .oz-tm img { width: 46px; height: 46px; object-fit: contain; } .oz-tm > div:nth-child(2) { flex: 1; min-width: 0; } .oz-tm small { display: block; font-size: 14px !important; font-weight: 400; color: #cbd5e1 !important; }
+.oz-nm { display: flex; align-items: stretch; height: 70px; background: linear-gradient(90deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .05)); } .oz-nm > b { flex: 1; min-width: 0; display: flex; align-items: center; padding: 4px 14px 0; font: 400 var(--f)/1 "Bebas Neue", Oswald, sans-serif; white-space: nowrap; text-transform: uppercase; }
+.oz-ar { display: none; background: #f1f5f9; } .oz.on .oz-ar { display: flex; } .oz-ar button { flex: 1; min-width: 42px; color: #0b1220 !important; font-size: 18px !important; } .oz-ar button:hover { background: #fbbf24 !important; } .oz-ar.v { flex-direction: column; height: 48px; }
+.oz-st { display: flex; align-items: stretch; font-size: 19px; font-weight: 600; line-height: 40px; background: rgba(148, 163, 184, .28); } .oz-st b { padding: 0 14px; background: #f1f5f9; color: #0b1220; font: 400 32px/42px "Bebas Neue", Oswald, sans-serif; text-shadow: none; } .oz-st span { display: flex; align-items: center; gap: 8px; padding: 0 14px; white-space: nowrap; }
+.oz.on .oz-st b { background: #fbbf24; } .oz-ce { padding: 14px 0; font: 400 44px/1 "Bebas Neue", Oswald, sans-serif; color: rgba(226, 232, 240, .4); text-transform: uppercase; }
+.oz-bot { position: absolute; left: 40px; right: 40px; bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; } .oz-bot.hot > * { animation: mvup .34s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.oz-tip { margin-right: 14px; font-size: 22px; font-weight: 600; } .oz-tip.p2 { margin: 0 0 0 14px; font-size: 16px; color: #7dd3fc; }
+#mm .oz-k { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 9px; background: rgba(15, 23, 42, .85); font-size: 17px; } .oz-k kbd { min-width: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 7px; background: #f1f5f9; color: #0b1220; font: 700 14px/26px Oswald, sans-serif; text-align: center; } .oz-k.a kbd { background: #22c55e; }
+.oz-bot .mm-row { width: 400px; } .oz-bot .mm-row + .mm-row { width: 340px; } .oz-bot .mm-row .v b { min-width: 170px; } .oz-bot .mm-row + .mm-row .v b { min-width: 110px; } .oz-bot .mm-go { width: 230px; height: 66px; } .mm-go.ceka { background: #475569 !important; }
+#mm.pt .oz-fg { display: none; } #mm.pt .oz-w { position: relative; inset: auto; grid-template-columns: 1fr; gap: 14px; margin: 96px 14px 0; } #mm.pt .oz { display: grid; grid-template-columns: 110px 1fr; gap: 0 12px; padding: 12px; border-radius: 12px; background: rgba(10, 22, 48, .92); border-top: 5px solid var(--c); } #mm.pt .oz-in, #mm.pt .oz-kdo, #mm.pt .oz-ph { position: static !important; transform: none; } #mm.pt .oz-kdo { grid-column: 1 / -1; justify-self: start; margin-bottom: 10px; } #mm.pt .oz-ph { display: block !important; width: 110px !important; height: 150px; object-fit: cover; object-position: 50% 15%; border-radius: 10px; } #mm.pt .oz-nm { height: 54px; } #mm.pt .oz-nm > b { font-size: 30px; padding-left: 10px; } #mm.pt .oz-tm { font-size: 17px; }
+#mm.pt .oz-bot { position: relative; left: auto; right: auto; bottom: auto; flex-wrap: wrap; margin: 16px 14px 24px; } #mm.pt .oz-bot.hot { flex-direction: column; align-items: stretch; } #mm.pt .oz-bot .mm-row, #mm.pt .oz-bot .mm-go { width: auto !important; } #mm.pt .oz-tip { width: 100%; margin: 0; text-align: center; }
+.oz-bot .mm-row.ed { background: #fbbf24; color: #0b1220; } .oz-bot .mm-row.ed .v b { color: #0b1220; } #mm .oz-bot .mm-row.ed .v button { background: #0b1220 !important; color: #fbbf24; }
+.oz-nap { position: absolute; left: 0; bottom: 100%; width: 100%; padding-bottom: 4px; text-align: center; font-size: 16px; font-weight: 600; color: #fde68a; pointer-events: none; }
