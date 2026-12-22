@@ -585,9 +585,19 @@ async function olAuth() {
     if (OL.inv) { olHub("inv"); return; }
     await olCas(olLeagues(), "načíst seznam lig"); olHub("home");
 }
-async function olLogin() {
-    const { A, auth } = await olFb(), pr = new A.GoogleAuthProvider(); pr.setCustomParameters({ prompt: "select_account" });
-    try { await A.signInWithPopup(auth, pr); } catch (e) { if (/popup-blocked|operation-not-supported/.test(e.code || "")) { await A.signInWithRedirect(auth, pr); return; } if (!/popup-closed|cancelled-popup/.test(e.code || "")) olNote("Přihlášení se nepovedlo: " + (e.code || e.message)); return; }
+async function olLogin() {      // jen vyskakovací okno: přesměrování na GitHubu nefunguje (prohlížeč zahodí přihlášení z cizí domény) a hra by skončila v menu
+    const { A, auth } = OL.fb || await olFb(), pr = new A.GoogleAuthProvider(); pr.setCustomParameters({ prompt: "select_account" });
+    const msg = document.getElementById("ol-msg"), ukaz = t => { if (msg) msg.innerHTML = t; else olNote(t); };
+    ukaz("Otevírám přihlášení Google v novém okně…");
+    try { await A.signInWithPopup(auth, pr); }
+    catch (e) {
+        const c = e.code || e.message || "";
+        if (/popup-blocked/.test(c)) ukaz("Prohlížeč zablokoval přihlašovací okno. Povol vyskakovací okna pro tuhle stránku (ikona vpravo v adresním řádku) a klikni znovu na <b>Přihlásit přes Google</b>.");
+        else if (/popup-closed|cancelled-popup/.test(c)) ukaz("Přihlašovací okno se zavřelo. Zkus to znovu.");
+        else if (/unauthorized-domain/.test(c)) ukaz("Tahle adresa není povolená ve Firebase (Authentication → Settings → Authorized domains): <b>" + olEsc(location.hostname) + "</b>");
+        else ukaz("Přihlášení se nepovedlo: " + olEsc(c));
+        return;
+    }
     await olAuth();
 }
 async function olLogout() { const { A, auth } = await olFb(); await A.signOut(auth); location.hash = ""; location.reload(); }
@@ -695,7 +705,7 @@ function olHub(scr) {
     let b = "";
     if (scr === "load") b = "<p class='ol-dim'>Načítám…</p>";
     else if (scr === "err") b = `<p>${olEsc(OL.err)}</p><button onclick="olOpen()">Zkusit znovu</button>`;
-    else if (scr === "login") b = `<p>Online ligu hraješ s kamarády přes internet. Přihlas se svým Google účtem. Kamarádi uvidí jen tvoje herní jméno.</p><button class="go" onclick="olLogin()">Přihlásit přes Google</button>`;
+    else if (scr === "login") b = `<p>Online ligu hraješ s kamarády přes internet. Přihlas se svým Google účtem. Kamarádi uvidí jen tvoje herní jméno.</p><button class="go" onclick="olLogin()">Přihlásit přes Google</button><div id="ol-msg" class="ol-dim"></div>`, olFb().catch(() => { });
     else if (scr === "name") b = `<p>Vyber si herní jméno. Pod ním tě uvidí kamarádi v lize.</p><input id="ol-name" maxlength="16" placeholder="Herní jméno"><button class="go" onclick="olSetName()">Uložit jméno</button><div id="ol-msg" class="ol-dim"></div>`;
     else if (scr === "inv") { b = `<div id="ol-invbox"><p class="ol-dim">Načítám pozvánku…</p></div>`; setTimeout(olInvInfo, 0); }
     else if (scr === "home") {
