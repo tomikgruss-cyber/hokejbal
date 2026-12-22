@@ -35,12 +35,14 @@ async function olFb() {
     return OL.fb;
 }
 const olRef = (...p) => OL.fb.F.doc(OL.fb.db, ...p);
+let olFF = null; const olFflate = () => olFF || (olFF = import("https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"));      // starší Safari (iPad před iPadOS 16.4) neumí CompressionStream
 async function olPack(o) {
-    const b = new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+    const b = typeof CompressionStream === "function" ? new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()) : (await olFflate()).gzipSync((await olFflate()).strToU8(JSON.stringify(o)));
     let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s);
 }
 async function olUnpack(t) {
     const b = Uint8Array.from(atob(t), c => c.charCodeAt(0));
+    if (typeof DecompressionStream !== "function") { const F = await olFflate(); return JSON.parse(F.strFromU8(F.gunzipSync(b))); }
     return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
 }
 const olClone = o => JSON.parse(JSON.stringify(o));
