@@ -169,7 +169,7 @@ function olView(m, s, keepScreen) {
     db = d; OL.base = olClone(d); OL.on = true; document.documentElement.classList.add("ol-on");
     if (!d.userTeam) { olHub("pick"); return; }
     olHubHide(); try { if (typeof MM !== "undefined" && MM.on) mmClose(); } catch (e) { }
-    if (!(typeof arc !== "undefined" && arc)) { const trh = !!document.getElementById("trade-box"), y = scrollY; render(); if (trh) { olNabObnov(true); scrollTo(0, y); } else scrollTo(0, 0); }      // otevřený trh zůstane otevřený, i když přijde změna od kamaráda
+    if (!(typeof arc !== "undefined" && arc)) try { const trh = !!document.getElementById("trade-box"), y = scrollY; render(); if (trh) { olNabObnov(true); scrollTo(0, y); } else scrollTo(0, 0); } catch (e) { olChyba(e); }      // otevřený trh zůstane otevřený, i když přijde změna od kamaráda
     olTimer();
 }
 async function olReload() {
@@ -574,6 +574,13 @@ function olKlav(on) {      // hlavní menu pod online oknem nesmí reagovat na k
         return /^(Arrow\w+|Key[WASDXVY]|Enter|NumpadEnter|Space|Escape|Backspace)$/.test(c);
     };
 }
+function olChyba(e, kde) {      // chyba v online režimu: ukáže se na obrazovce (ne šedá obrazovka), aby šla poslat
+    const m = e && (e.stack || e.message || e.reason) || String(e); console.error(e);
+    let b = document.getElementById("ol-chyba"); if (!b) { b = document.createElement("div"); b.id = "ol-chyba"; document.body.append(b); }
+    b.innerHTML = "<b>Chyba v online režimu" + (kde ? " (" + olEsc(kde) + ")" : "") + "</b> – udělej screenshot a pošli ho.<pre>" + olEsc(String(m).split("\n").slice(0, 6).join("\n")) + "</pre><button onclick=\"this.parentNode.remove()\">Zavřít</button>";
+}
+addEventListener("error", e => { if (OL.on || document.getElementById("ol-hub")) olChyba(e.error || e.message, (e.filename || "").split("/").pop() + ":" + e.lineno); });
+addEventListener("unhandledrejection", e => { if (OL.on || document.getElementById("ol-hub")) olChyba(e.reason); });
 function olCas(p, co, ms) { return Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error("nepovedlo se " + co + " (čekal jsem " + Math.round((ms || 20000) / 1000) + " s)")), ms || 20000))]); }      // nic nesmí čekat donekonečna
 async function olOpen() { olHub("load"); try { await olAuth(); } catch (e) { OL.err = "Online se nepodařilo načíst. Jsi připojený k internetu? (" + e.message + ")"; olHub("err"); } }
 async function olAuth() {
@@ -782,6 +789,7 @@ let olJT = 0; new MutationObserver(() => { if (!OL.on || olJT) return; olJT = se
 .ol-lv-sb{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(6,12,26,.88);padding:.25em 1.1em .35em;border-radius:.5em;text-align:center;pointer-events:none}.ol-lv-sb b{display:block;font-size:1.4em;letter-spacing:.05em}.ol-lv-sb span{display:block;font-size:.75em;color:#b8c4d6}
 .ol-lv-m{position:absolute;left:0;right:0;bottom:38%;text-align:center;font-size:1.3em;font-weight:700;text-shadow:0 2px 8px #000;pointer-events:none}.ol-lv-m small{display:block;font-size:.65em;font-weight:500;margin-top:.5em}
 .ol-lv-x{position:absolute;right:14px;top:14px;padding:.45em 1em;border:1px solid #475569;border-radius:.5em;background:rgba(15,23,42,.85);color:#fff;font:700 .8em system-ui,sans-serif;cursor:pointer}
+#ol-chyba{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100000;max-width:min(900px,94vw);background:#7f1d1d;color:#fff;border:2px solid #f87171;border-radius:12px;padding:12px 16px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}#ol-chyba pre{white-space:pre-wrap;font-size:12px;margin:8px 0;max-height:40vh;overflow:auto}#ol-chyba button{padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#7f1d1d;font-weight:700;cursor:pointer}
 .ol-kdo-td{position:relative}.ol-kdo.abs{position:absolute;bottom:1px;margin:0;font-size:.68em;pointer-events:none}.mnu-online{width:auto!important;padding:0 18px!important;font:800 calc(15px * var(--tx,1)) system-ui,sans-serif!important;letter-spacing:1px;gap:8px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center;background:linear-gradient(135deg,#f97316,#ea580c)!important;color:#fff!important;border-radius:999px!important}
 .mnu-online svg{width:20px!important;height:20px!important;flex:none}`;
     document.head.append(st);
