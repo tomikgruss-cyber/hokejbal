@@ -66,6 +66,8 @@ function tex(cv, repeat) {
     return t;
 }
 function wanted() { return db.arcGfx !== "2d"; }
+// telefon / iPad: lehčí zápas (nízká kvalita automaticky, menší textury, bez vyhlazování hran) - šetří paměť, aby se stránka nezavírala
+const MOB = (() => { const u = navigator.userAgent || ""; return /iPhone|iPad|iPod|Android/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); })();
 function camMode() { const K = typeof arc !== "undefined" && arc && arc.train; if (K && K.cam !== undefined) return K.cam; return typeof db.arcCam === "number" ? db.arcCam : 1; }
 const CAM_NHL = { dal: 14, vys: 10.2, pred: 3.6 };      // kamera za hráčem
 function shown(col) { return col === "#ffffff" ? "#93c5fd" : col; }
@@ -115,7 +117,7 @@ function toast(txt) {
    SCÉNA
    ===================================================================== */
 function build() {
-    const rn = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    const rn = new T.WebGLRenderer({ antialias: !MOB, powerPreference: "high-performance" });
     rn.outputColorSpace = T.SRGBColorSpace; rn.toneMapping = T.ACESFilmicToneMapping; rn.toneMappingExposure = 1.05;
     rn.shadowMap.enabled = true; rn.shadowMap.type = T.PCFSoftShadowMap;
     R.rn = rn; R.aniso = Math.min(8, rn.capabilities.getMaxAnisotropy());
@@ -185,7 +187,7 @@ function build() {
     buildLights(); buildFloor(); buildBoards(); buildGoals(); buildHall(); buildStands(); buildBench(); buildFlags(); buildShow(); buildCube(); buildBall(); buildMarkers(); buildFx();
 
     const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-    R.autoQ = coarse ? 1 : 2; setQuality(typeof db.arcQ === "number" ? clamp(db.arcQ, 0, 2) : R.autoQ);
+    R.autoQ = MOB ? 0 : coarse ? 1 : 2; setQuality(typeof db.arcQ === "number" ? clamp(db.arcQ, 0, 2) : R.autoQ);
 }
 
 /* ---------- světla ---------- */
@@ -1790,7 +1792,7 @@ function hallEnv() {           // odrazy světel haly na lesklých plochách
 }
 function helmColors(kit, ref) { if (ref) return { main: "#0c0f15", acc: "#e5e7eb" }; const b = kit.body, y = kit.yoke || b, t = kit.trim || "#ffffff", p = kit.pants || "#1f2937", ok = c => kitLum(c) < 0.85; const main = ok(y) ? y : ok(b) ? b : ok(t) ? t : p; return { main, acc: [t, b, y, "#ffffff"].find(c => c !== main && Math.abs(kitLum(c) - kitLum(main)) > 0.18) || "#ffffff" }; }
 function paintHelm(h) {
-    const W = 2048, H = 1024, c = h.cv.getContext("2d"), g = h.kind === "g", k = g ? "g" : "p", X = a => (a / 6.2832 + 0.5) * W, Y = (y, a) => (1 - (rimEl(a || 0, k, y) - E0) / (1.5708 - E0)) * H, { main, acc } = helmColors(h.kit, h.kind === "r"), ink = kitLum(main) > 0.5 ? "#0f172a" : "#ffffff"; c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, W, H); c.fillStyle = main; c.fillRect(0, 0, W, H); c.textAlign = "center"; c.textBaseline = "middle";
+    const W = 2048, H = 1024, c = h.cv.getContext("2d"), hk = h.cv.width / W, g = h.kind === "g", k = g ? "g" : "p", X = a => (a / 6.2832 + 0.5) * W, Y = (y, a) => (1 - (rimEl(a || 0, k, y) - E0) / (1.5708 - E0)) * H, { main, acc } = helmColors(h.kit, h.kind === "r"), ink = kitLum(main) > 0.5 ? "#0f172a" : "#ffffff"; c.setTransform(hk, 0, 0, hk, 0, 0); c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, W, H); c.fillStyle = main; c.fillRect(0, 0, W, H); c.textAlign = "center"; c.textBaseline = "middle";
     const poly = (col, l, s) => { c.fillStyle = col; c.beginPath(); const n = l.length; l.forEach((p, i) => { const q = l[(i + 1) % n]; for (let m = 0; m < 10; m++) { const a = s * (p[0] + (q[0] - p[0]) * m / 10), y = p[1] + (q[1] - p[1]) * m / 10; c.lineTo(X(a), Y(y, a)); } }); c.fill(); };
     const text = (s, a, y, px, sx, col, rot) => { c.save(); c.translate(X(a), Y(y, a)); c.rotate(rot || 0); c.scale(sx, 1); c.font = "italic " + px + "px " + FN; c.fillStyle = col || ink; c.fillText(s, 0, 0); c.restore(); };
     if (!g) {
@@ -1812,7 +1814,7 @@ function paintHelm(h) {
 function helmMats(kind, kit, ti) {
     const key = kind + ti; R.helmM = R.helmM || {}; if (R.helmM[key]) return R.helmM[key].set; R.env = R.env || hallEnv();
     R.mBlack = R.mBlack || new T.MeshStandardMaterial({ color: "#0b0d11", roughness: 0.6, side: T.DoubleSide }); R.mChrome = R.mChrome || new T.MeshStandardMaterial({ color: "#e6ebf1", roughness: 0.14, metalness: 1, envMap: R.env, envMapIntensity: 1.2 });
-    const cv = canvas(2048, 1024), mat = new T.MeshStandardMaterial({ map: tex(cv), normalMap: shellNormals(kind === "g" ? "g" : "p"), normalMapType: T.ObjectSpaceNormalMap, roughness: 0.2, metalness: 0, envMap: R.env, envMapIntensity: 0.95, alphaTest: 0.5 });
+    const hk = R.q > 0 ? 1 : 0.5, cv = canvas(2048 * hk, 1024 * hk), mat = new T.MeshStandardMaterial({ map: tex(cv), normalMap: shellNormals(kind === "g" ? "g" : "p"), normalMapType: T.ObjectSpaceNormalMap, roughness: 0.2, metalness: 0, envMap: R.env, envMapIntensity: 0.95, alphaTest: 0.5 });
     const h = R.helmM[key] = { cv, mat, kind, kit, ti, logo: R.logos[ti], abbr: ti === undefined ? "" : db.teams[R.match.teams[ti]].abbr || "", set: [mat, R.mBlack, R.mChrome] }; paintHelm(h); return h.set;
 }
 function freeHelms() { Object.values(R.helmM || {}).forEach(h => { h.mat.map.dispose(); h.mat.dispose(); }); R.helmM = {}; }
@@ -1966,7 +1968,7 @@ function outlined(c, txt, x, y, fill, line, w) { c.lineJoin = "round"; c.lineWid
 /* ---------- dres z obrazovky DRESY ----------
    Kresbu dělá funkce kitSvg() ze hry. Tady se převede na obrázek a kitTexture() ji navlékne na postavu:
    trup zepředu i zezadu, rukávy, kalhoty a štulpny. Změna barev na obrazovce DRESY se tak projeví i ve 3D. */
-const KA = 4;      // kolikrát větší je obrázek než kresba
+const KA = MOB ? 2 : 4;      // kolikrát větší je obrázek než kresba
 function loadArt(kit, done) {
     R.artM = R.artM || new WeakMap(); if (R.artM.has(kit) || typeof kitSvg !== "function") return;
     const k = Object.assign({}, kit); k.yoke = k.yoke || k.body; k.trim = k.trim || "#ffffff"; k.sleeve = k.sleeve || k.body; k.pants = k.pants || "#1f2937"; k.socks = k.socks || k.body;
@@ -3153,8 +3155,11 @@ function updateCamera(A, dt) {
     } else if (kind === "m0") {
         // jako v NHL: vysoko a daleko za míčkem, sleduje míček, ne hráče (CAM_NHL nahoře: dal = metry za míčkem, vys = výška, pred = kam před míček se dívá)
         aim.position.set(Math.max(F.x - CAM_NHL.dal, -HX - 7), CAM_NHL.vys, F.z * 0.8); fov = tall(44, 46); aim.lookAt(F.x + CAM_NHL.pred, 0, F.z * 0.88);
+        if (A.train && A.train.pr) { aim.position.set(-17.5, 11.5, 0); fov = tall(52, 48); aim.lookAt(-0.8, 0, 0); }      // All-Star přihrávky: vidět je všech osm branek
+        else if (A.train && A.train.hv) { const x = F.x * 0.6; aim.position.set(Math.max(x - 17, -HX - 7), 12.5, F.z * 0.5); fov = tall(58, 54); aim.lookAt(x + 1, 0, F.z * 0.6); }      // hvězdy: vidět je větší kus hřiště
+        else if (A.train && A.train.as && A.train.mode === "lap") { aim.position.z = F.z * 0.42; fov = tall(50, 48); aim.lookAt(F.x + CAM_NHL.pred, 0, F.z * 0.5); }      // kolo: méně hlediště, víc hřiště
     } else if (kind === "m2") {
-        fov = 34; const t = Math.tan(17 * Math.PI / 180) * 2, needX = 2 * HX + 2.4, needZ = 2 * HZ + 3.2;
+        fov = A.train && A.train.pr ? 22 : 34; const t = Math.tan(17 * Math.PI / 180) * 2, needX = 2 * HX + 2.4, needZ = 2 * HZ + 3.2;
         if (asp > 1) { aim.position.set(0, Math.max(needZ / t, needX / (t * asp)), 0); aim.up.set(0, 0, -1); }
         else { aim.position.set(-1.7, Math.max(needX * 1.27 / t, needZ / (t * asp)), 0); aim.up.set(1, 0, 0); }   // na výšku nechá místo pro spodní lištu
         aim.lookAt(aim.position.x, 0, 0);
@@ -4315,7 +4320,7 @@ function mmOpen(scr) {
 function mmClose() { MM.on = false; MM.zav = performance.now(); if (!arc) mmXtra(0); document.documentElement.classList.remove("mm-on"); if (MM.el) MM.el.style.display = "none"; const o = document.getElementById("bap-ov"); if (o) o.style.display = ""; if (window.arc3dStage && !arc) arc3dStage.close(); MM.st = []; MM.stK = ""; }
 function mmFit() { if (!MM.el) return; const pt = innerWidth < innerHeight, k = MM.scr === "home" ? menuMeritko(pt) : Math.max(0.2, (pt ? innerWidth / 620 : Math.min(innerWidth / 1440, innerHeight / 810)) * (MM.scr === "pick" || MM.scr === "kar" || MM.scr === "psl" || MM.scr === "ones" ? Math.min(1, uiMult()) : uiMult())); MM.el.classList.toggle("pt", pt); MM.in.style.zoom = k; MM.in.style.width = innerWidth / k + "px"; MM.in.style.height = innerHeight / k + "px"; if (MM.view) MM.xs = MM.view(pt); }
 function mmStage(list, view) { MM.st = list; MM.view = view; MM.xs = view(innerWidth < innerHeight); MM.cv.style.opacity = list.length ? 1 : 0; }
-function mmShow(scr, back) { MM.scr = scr; MM.back = back; MM.in.textContent = ""; MM.in.scrollTop = 0; MM.foc = null; MM.p2 = null; MM.tab = null; MM.start = null; MM.onFoc = null; MM.nav = MM.yes = MM.no = MM.k2 = MM.swap = MM.py = MM.padCh = MM.gp = null; }
+function mmShow(scr, back) { MM.scr = scr; MM.back = back; MM.in.textContent = ""; MM.in.scrollTop = 0; MM.foc = null; MM.p2 = null; MM.tab = null; MM.start = null; MM.onFoc = null; MM.nav = MM.yes = MM.no = MM.k2 = MM.swap = MM.py = MM.padCh = MM.gp = MM.kv = null; }
 function mmLoop(ts) {
     if (!MM.on) return; requestAnimationFrame(mmLoop); const dt = MM.last ? (ts - MM.last) / 1000 : 0.016; MM.last = ts; if (arc) { MM.hid = 1; return; } if (MM.hid) { MM.hid = 0; MM.stK = ""; MM.pf = null; }
     const g = window.arc3dStage; if (g && MM.st.length && g.can() && !document.hidden) {
@@ -4336,7 +4341,7 @@ function mmPad(ts) {
 }
 window.addEventListener("keydown", e => {
     if (!MM.on || arc || document.getElementById("bap-ov") && !MM.el) return; const t = e.target && e.target.tagName; if (t === "INPUT") return; const c = e.code, d = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[c]; MM.touched = 1; if (MM.k2 && MM.k2(c, e.repeat)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-    if (t === "SELECT" && (d || c === "Enter" || c === "Space")) return; if (d) mmMove(d[0], d[1]); else if (c === "Enter" || c === "NumpadEnter" || c === "Space") { if (!e.repeat) mmOkay(); } else if (c === "KeyX" && MM.swap) { if (!e.repeat) MM.swap(); } else if ((e.key === "y" || e.key === "Y") && MM.py) { if (!e.repeat) MM.py(); } else if (c === "Escape" || c === "Backspace") { if (t === "SELECT") e.target.blur(); mmEsc(); } else return; e.preventDefault(); e.stopImmediatePropagation();
+    if (t === "SELECT" && (d || c === "Enter" || c === "Space")) return; if (d) mmMove(d[0], d[1]); else if (c === "Enter" || c === "NumpadEnter" || c === "Space") { if (!e.repeat) mmOkay(); } else if (c === "KeyX" && MM.swap) { if (!e.repeat) MM.swap(); } else if (c === "KeyV" && MM.kv) { if (!e.repeat) MM.kv(); } else if ((e.key === "y" || e.key === "Y") && MM.py) { if (!e.repeat) MM.py(); } else if (c === "Escape" || c === "Backspace") { if (t === "SELECT") e.target.blur(); mmEsc(); } else return; e.preventDefault(); e.stopImmediatePropagation();
 }, true);
 
 /* ---------- hlavní stránka ---------- */

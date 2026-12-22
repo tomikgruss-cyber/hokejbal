@@ -1,0 +1,16 @@
+{
+  "name": "Hokejbal – Extraliga a 1. liga",
+  "short_name": "Hokejbal",
+  "start_url": "sezona_3d.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0a1226",
+  "theme_color": "#0a1226",
+  "lang": "cs",
+  "icons": [
+    { "src": "ikona192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikona512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

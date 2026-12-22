@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0a1226"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hokejbal">
+    <meta name="theme-color" content="#0a1226"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hokejbal"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="ikona192.png"><link rel="icon" href="ikona192.png">
     <title>Extraliga a 1. Liga Hokejbalu</title>
     <script src="mobil.js"></script>
     <link rel="stylesheet" href="style.css">
@@ -4906,7 +4906,7 @@ function arcDraw() {
     c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(0, ARC_TY - 4, W, 1);
     if (A.human && A.ctl) {
         c.fillStyle = "#e2e8f0"; c.font = "bold 14px sans-serif"; c.textAlign = "left"; if (!A.hud3d) c.fillText("#" + (A.ctl.num || arcNum(A.ctl.p)) + "  " + A.ctl.p.n, 12, ARC_TY + 24);
-        if (!A.human2) { c.fillStyle = "#94a3b8"; c.font = "600 16px sans-serif"; c.textAlign = "right"; c.fillText(A.touchOn ? "podrž = nabít · pusť = střela · klepnutí = přihrávka" : "RT přihrávka · páka ▲ střela / hit · P pauza", W - 12, ARC_TY + 24); }
+        if (!A.human2) { c.fillStyle = "#94a3b8"; c.font = "600 16px sans-serif"; c.textAlign = "right"; c.fillText(A.touchOn && window.arcTlacitka && arcTlacitka() ? "táhni prstem = jízda · akce na tlačítkách" : A.touchOn ? "podrž = nabít · pusť = střela · klepnutí = přihrávka" : "RT přihrávka · páka ▲ střela / hit · P pauza", W - 12, ARC_TY + 24); }
     }
     if (A.human2 && A.ctl2) {
         c.fillStyle = "#38bdf8"; c.font = "bold 14px sans-serif"; c.textAlign = "right"; if (!A.hud3d) c.fillText(A.ctl2.p.n + "  #" + (A.ctl2.num || arcNum(A.ctl2.p)), W - 12, ARC_TY + 24);
@@ -11079,6 +11079,6 @@ function olJoinFromHash() {
 render();
 olJoinFromHash();
 </script>
-<script src="ovladani.js"></script><script src="arc3d.js"></script><script src="ai.js"></script><script src="vyvoj.js"></script><script src="allstar.js"></script><script src="allstar_show.js"></script><script src="galavecer_pohyb.js"></script><script src="galavecer.js"></script><script src="online.js"></script>
+<script src="ovladani.js"></script><script src="arc3d.js"></script><script src="ai.js"></script><script src="vyvoj.js"></script><script src="allstar.js"></script><script src="allstar_show.js"></script><script src="galavecer_pohyb.js"></script><script src="galavecer.js"></script><script src="online.js"></script><script src="dotyk.js"></script>
 </body>
 </html>
