@@ -547,6 +547,12 @@ async function olOfferOk(id) {
 }
 
 /* ---------- pozvánky ---------- */
+async function olKopiruj(b) {      // schránka: když ji prohlížeč nepustí, zkopíruje se označený text postaru
+    const i = document.getElementById("ol-invurl"); if (!i) return; let ok = false;
+    try { await navigator.clipboard.writeText(i.value); ok = true; } catch (e) { }
+    if (!ok) try { i.focus(); i.select(); ok = document.execCommand("copy"); } catch (e) { }
+    b.textContent = ok ? "Zkopírováno ✔" : "Označ odkaz a zkopíruj Ctrl+C"; if (!ok) { i.focus(); i.select(); }
+}
 async function olInvite() {
     if (OL.meta.owner !== OL.user.uid) return; const { F } = await olFb(), k = olKod();
     try { await F.setDoc(olRef("leagues", OL.lid, "inv", k), { by: OL.user.uid, used: null, ln: OL.meta.name, at: Date.now() }); }
@@ -554,7 +560,7 @@ async function olInvite() {
     const doma = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || location.protocol === "file:";      // z počítače by odkaz vedl jen k tobě: pozvánka vždy míří na hru na GitHubu
     const url = (doma ? OL_WEB : location.origin + location.pathname) + "#pozvanka=" + OL.lid + "." + k;
     olModal(`<h2>Pozvánka do ligy</h2><p>Pošli tenhle odkaz jednomu kamarádovi. Jakmile ho použije, přestane platit, takže ho nemůže poslat dál. Pro dalšího kamaráda udělej novou pozvánku.</p>
-        <input readonly value="${olEsc(url)}" onclick="this.select()"><div class="ol-btns"><button onclick="navigator.clipboard&&navigator.clipboard.writeText('${olEsc(url)}');this.textContent='Zkopírováno ✔'">Kopírovat odkaz</button><button class="ne" onclick="olModal()">Zavřít</button></div>`);
+        <input readonly id="ol-invurl" value="${olEsc(url)}" onclick="this.select()"><div class="ol-btns"><button onclick="olKopiruj(this)">Kopírovat odkaz</button><button class="ne" onclick="olModal()">Zavřít</button></div>`);
 }
 
 /* ---------- hlavní online obrazovka ---------- */
