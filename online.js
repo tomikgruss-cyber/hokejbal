@@ -574,15 +574,16 @@ function olKlav(on) {      // hlavní menu pod online oknem nesmí reagovat na k
         return /^(Arrow\w+|Key[WASDXVY]|Enter|NumpadEnter|Space|Escape|Backspace)$/.test(c);
     };
 }
+function olCas(p, co, ms) { return Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error("nepovedlo se " + co + " (čekal jsem " + Math.round((ms || 20000) / 1000) + " s)")), ms || 20000))]); }      // nic nesmí čekat donekonečna
 async function olOpen() { olHub("load"); try { await olAuth(); } catch (e) { OL.err = "Online se nepodařilo načíst. Jsi připojený k internetu? (" + e.message + ")"; olHub("err"); } }
 async function olAuth() {
-    const { A, F, auth } = await olFb();
-    const u = await new Promise(r => { const x = A.onAuthStateChanged(auth, q => { x(); r(q); }); });
+    const { A, F, auth } = await olCas(olFb(), "načíst Firebase");
+    const u = await olCas(new Promise(r => { const x = A.onAuthStateChanged(auth, q => { x(); r(q); }); }), "zjistit přihlášení");
     OL.user = u; if (!u) { olHub("login"); return; }
-    const p = await F.getDoc(olRef("users", u.uid)); OL.name = p.exists() ? p.data().name : null;
+    const p = await olCas(F.getDoc(olRef("users", u.uid)), "načíst tvoje herní jméno"); OL.name = p.exists() ? p.data().name : null;
     if (!OL.name) { olHub("name"); return; }
     if (OL.inv) { olHub("inv"); return; }
-    await olLeagues(); olHub("home");
+    await olCas(olLeagues(), "načíst seznam lig"); olHub("home");
 }
 async function olLogin() {
     const { A, auth } = await olFb(), pr = new A.GoogleAuthProvider(); pr.setCustomParameters({ prompt: "select_account" });
@@ -636,10 +637,10 @@ async function olPryc(lid) {      // zakladatel ligu smaže, člen z ní odejde 
 async function olEnter(lid) {
     olHub("load"); OL.lid = lid;
     try {
-        const { F } = await olFb(), d = await F.getDoc(olRef("leagues", lid)); if (!d.exists()) throw new Error("Liga neexistuje.");
-        const m = d.data(), s = await olUnpack(m.s); OL.meta = m; OL.st = s;
+        const { F } = await olFb(), d = await olCas(F.getDoc(olRef("leagues", lid)), "načíst ligu"); if (!d.exists()) throw new Error("Liga neexistuje.");
+        const m = d.data(), s = await olCas(olUnpack(m.s), "rozbalit data ligy"); OL.meta = m; OL.st = s;
         if (!OL.saveW) { const oS = window.save; OL.saveW = 1; window.save = function () { if (OL.live && OL.live.zamek) return; if (OL.on) return olSaveSoon(); return oS.apply(this, arguments); }; }      // v online se offline uložení nepřepíše
-        olView(m, s); olListen(); if (db.userTeam) await olCatch(true);
+        olView(m, s); olListen(); if (db.userTeam) await olCas(olCatch(true), "dohrát zameškaná kola", 60000);
     } catch (e) { console.error(e); OL.err = "Ligu se nepodařilo otevřít: " + e.message; olHub("err"); }
 }
 async function olVyber(t) {
@@ -657,12 +658,12 @@ async function olJoin() {
 async function olInvInfo() {
     const [lid, k] = (OL.inv || "").split("."), box = document.getElementById("ol-invbox"); if (!box) return;
     try {
-        const { F } = await olFb(), d = await F.getDoc(olRef("leagues", lid, "inv", k)); if (!d.exists()) throw new Error("x");
+        const { F } = await olFb(), d = await olCas(F.getDoc(olRef("leagues", lid, "inv", k)), "načíst pozvánku"); if (!d.exists()) throw new Error("x");
         const x = d.data(), uid = OL.user.uid;
         if (x.used && x.used !== uid) { box.innerHTML = "<p>Tahle pozvánka už byla použita. Požádej zakladatele ligy o novou.</p><button onclick=\"OL.inv=null;sessionStorage.removeItem('ol_inv');olLeagues().then(()=>olHub('home'))\">Pokračovat</button>"; return; }
         if (x.used === uid) { OL.inv = null; sessionStorage.removeItem("ol_inv"); olEnter(lid); return; }
         box.innerHTML = `<p>Byl jsi pozván do ligy <b>${olEsc(x.ln)}</b>.</p><button class="go" onclick="olJoin()">Připojit se</button> <button class="ne" onclick="OL.inv=null;sessionStorage.removeItem('ol_inv');olLeagues().then(()=>olHub('home'))">Teď ne</button><div id="ol-msg" class="ol-dim"></div>`;
-    } catch (e) { box.innerHTML = "<p>Pozvánka neplatí.</p><button onclick=\"OL.inv=null;sessionStorage.removeItem('ol_inv');olLeagues().then(()=>olHub('home'))\">Pokračovat</button>"; }
+    } catch (e) { console.error(e); box.innerHTML = "<p>Pozvánka neplatí." + (e.message && e.message !== "x" ? " <small class=\"ol-dim\">(" + olEsc(e.code || e.message) + ")</small>" : "") + "</p><button onclick=\"OL.inv=null;sessionStorage.removeItem('ol_inv');olLeagues().then(()=>olHub('home'))\">Pokračovat</button>"; }
 }
 // výběr týmu: přepínač se šipkami (klik, šipky na klávesnici). Obsazený tým je šedý s nápisem „obsazeno: jméno“.
 const OL_CAR = `<div class="ol-car"><button class="ol-ar" data-d="-1" aria-label="Předchozí tým">‹</button><div class="ol-cur" id="ol-cur"></div><button class="ol-ar" data-d="1" aria-label="Další tým">›</button></div><div class="ol-dim" id="ol-pos" style="text-align:center"></div>`;
