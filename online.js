@@ -622,8 +622,14 @@ async function olSetName() {
         await F.runTransaction(fdb, async tx => {
             const a = await tx.get(olRef("names", key)); if (a.exists() && a.data().uid !== uid) throw new Error("Tohle jméno už má někdo jiný.");
             if (!a.exists()) tx.set(olRef("names", key), { uid }); tx.set(olRef("users", uid), { name: n });
+            if (OL.name && OL.name.toLowerCase() !== key) tx.delete(olRef("names", OL.name.toLowerCase()));      // staré jméno se uvolní
         });
-        OL.name = n; await olAuth();
+        const stare = OL.name; OL.name = n;
+        if (stare && stare !== n) {      // nové jméno i ve všech mých ligách
+            try { await olLeagues(); for (const l of OL.leagues) await F.runTransaction(fdb, async tx => { const r = olRef("leagues", l.id), d = await tx.get(r); if (d.exists()) tx.update(r, { ["names." + uid]: n }); }); } catch (e) { console.error(e); }
+            if (OL.meta && OL.meta.names) OL.meta.names[uid] = n; olNote("Jméno změněno na " + n + ".", 1);
+        }
+        await olAuth();
     } catch (e) { msg.textContent = e.message.includes("permission") ? "Tohle jméno už má někdo jiný." : e.message; }
 }
 async function olLeagues() {
@@ -714,12 +720,12 @@ addEventListener("keydown", e => {      // šipky vlevo/vpravo přepínají tým
 });
 function olHub(scr) {
     OL.hs = scr; let h = document.getElementById("ol-hub"); if (!h) { h = document.createElement("div"); h.id = "ol-hub"; document.body.append(h); } olVel(h); olKlav(1);
-    const zpet = OL.on && db.userTeam ? `<button class="ne" onclick="olHubHide()">Zpět do ligy</button>` : `<button class="ne" onclick="olOdejdi()">Zpět do menu</button>`, kdo = OL.user && OL.name ? `<div class="ol-who">${olEsc(OL.name)} · <a onclick="olLogout()">odhlásit</a></div>` : "";
+    const zpet = OL.on && db.userTeam ? `<button class="ne" onclick="olHubHide()">Zpět do ligy</button>` : `<button class="ne" onclick="olOdejdi()">Zpět do menu</button>`, kdo = OL.user && OL.name ? `<div class="ol-who">${olEsc(OL.name)} · <a onclick="olHub('name')">změnit jméno</a> · <a onclick="olLogout()">odhlásit</a></div>` : "";
     let b = "";
     if (scr === "load") b = "<p class='ol-dim'>Načítám…</p>";
     else if (scr === "err") b = `<p>${olEsc(OL.err)}</p><button onclick="olOpen()">Zkusit znovu</button>`;
     else if (scr === "login") b = `<p>Online ligu hraješ s kamarády přes internet. Přihlas se svým Google účtem. Kamarádi uvidí jen tvoje herní jméno.</p><button class="go" onclick="olLogin()">Přihlásit přes Google</button><div id="ol-msg" class="ol-dim"></div>`, olFb().catch(() => { });
-    else if (scr === "name") b = `<p>Vyber si herní jméno. Pod ním tě uvidí kamarádi v lize.</p><input id="ol-name" maxlength="16" placeholder="Herní jméno"><button class="go" onclick="olSetName()">Uložit jméno</button><div id="ol-msg" class="ol-dim"></div>`;
+    else if (scr === "name") b = `<p>${OL.name ? "Napiš nové herní jméno. Změní se i ve všech tvých ligách." : "Vyber si herní jméno. Pod ním tě uvidí kamarádi v lize."}</p><input id="ol-name" maxlength="16" placeholder="Herní jméno" value="${olEsc(OL.name || "")}"><button class="go" onclick="olSetName()">Uložit jméno</button>${OL.name ? `<button class="ne" onclick="olAuth()">Zpět</button>` : ""}<div id="ol-msg" class="ol-dim"></div>`;
     else if (scr === "inv") { b = `<div id="ol-invbox"><p class="ol-dim">Načítám pozvánku…</p></div>`; setTimeout(olInvInfo, 0); }
     else if (scr === "home") {
         const me = OL.user.uid, li = OL.leagues.map(l => `<div class="ol-lgr"><button class="ol-lg" onclick="olEnter('${l.id}')"><img src="${olEsc((TEAMS_DATA[(l.teams || {})[me]] || {}).logo || "")}"><div><b>${olEsc(l.name)}</b><small>${olEsc((l.teams || {})[me] || "bez týmu")} · ${(l.members || []).length} ${(l.members || []).length === 1 ? "hráč" : (l.members || []).length < 5 ? "hráči" : "hráčů"} · ${l.done ? "dohráno" : (l.day || 0) + ". den"}${l.owner === me ? " · zakladatel" : ""}</small></div></button><button class="ne ol-lgx" onclick="olPryc('${l.id}')">${l.owner === me ? "Smazat" : "Opustit"}</button></div>`).join("");
