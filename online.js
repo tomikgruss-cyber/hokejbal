@@ -684,14 +684,17 @@ async function olJoin() {
     try {
         const b = F.writeBatch(fdb); b.update(olRef("leagues", lid, "inv", k), { used: uid, at: Date.now() }); b.update(olRef("leagues", lid), { members: F.arrayUnion(uid), inv: k }); await b.commit();
         OL.inv = null; sessionStorage.removeItem("ol_inv"); await olEnter(lid);
-    } catch (e) { console.error(e); if (msg) msg.textContent = "Připojit se nepovedlo. Pozvánka už možná byla použita."; }
+    } catch (e) {
+        console.error(e); const c = e.code || e.message || "";
+        if (msg) msg.innerHTML = (/permission/.test(c) ? "Připojit se nepovedlo: pozvánka už byla použita, nebo ji zakladatel smazal. Požádej o novou." : "Připojit se nepovedlo.") + " <small>(" + olEsc(c) + ")</small>";
+    }
 }
 async function olInvInfo() {
     const [lid, k] = (OL.inv || "").split("."), box = document.getElementById("ol-invbox"); if (!box) return;
     try {
         const { F } = await olFb(), d = await olCas(F.getDoc(olRef("leagues", lid, "inv", k)), "načíst pozvánku"); if (!d.exists()) throw new Error("x");
         const x = d.data(), uid = OL.user.uid;
-        if (x.used && x.used !== uid) { box.innerHTML = "<p>Tahle pozvánka už byla použita. Požádej zakladatele ligy o novou.</p><button onclick=\"OL.inv=null;sessionStorage.removeItem('ol_inv');olLeagues().then(()=>olHub('home'))\">Pokračovat</button>"; return; }
+        if (x.used && x.used !== uid) { box.innerHTML = "<p>Tahle pozvánka už byla použita (jiným účtem). Každá pozvánka jde použít jen jednou – požádej zakladatele ligy o novou.</p><button onclick=\"OL.inv=null;sessionStorage.removeItem('ol_inv');olLeagues().then(()=>olHub('home'))\">Pokračovat</button>"; return; }
         if (x.used === uid) { OL.inv = null; sessionStorage.removeItem("ol_inv"); olEnter(lid); return; }
         box.innerHTML = `<p>Byl jsi pozván do ligy <b>${olEsc(x.ln)}</b>.</p><button class="go" onclick="olJoin()">Připojit se</button> <button class="ne" onclick="OL.inv=null;sessionStorage.removeItem('ol_inv');olLeagues().then(()=>olHub('home'))">Teď ne</button><div id="ol-msg" class="ol-dim"></div>`;
     } catch (e) { console.error(e); box.innerHTML = "<p>Pozvánka neplatí." + (e.message && e.message !== "x" ? " <small class=\"ol-dim\">(" + olEsc(e.code || e.message) + ")</small>" : "") + "</p><button onclick=\"OL.inv=null;sessionStorage.removeItem('ol_inv');olLeagues().then(()=>olHub('home'))\">Pokračovat</button>"; }
@@ -810,6 +813,12 @@ let olJT = 0; new MutationObserver(() => { if (!OL.on || olJT) return; olJT = se
     const m = location.hash.match(/^#pozvanka=([\w-]+\.[\w-]+)/);
     if (m) { sessionStorage.setItem("ol_inv", m[1]); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { } }
     OL.inv = sessionStorage.getItem("ol_inv");
+    addEventListener("hashchange", () => {      // pozvánka otevřená v už otevřené kartě (Safari stránku znovu nenačte)
+        const h = location.hash.match(/^#pozvanka=([\w-]+\.[\w-]+)/); if (!h) return;
+        sessionStorage.setItem("ol_inv", h[1]); OL.inv = h[1]; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
+        if (OL.on) { if (confirm("Otevřel jsi pozvánku do jiné ligy. Přejít na ni?")) { window.save = () => { }; location.reload(); } return; }
+        olOpen();
+    });
     addEventListener("DOMContentLoaded", () => {
         const w = window, wrap = (k, f) => { const o = w[k]; if (typeof o === "function") w[k] = f(o); };
         wrap("render", o => function () { if (OL.on && !db.userTeam) return; const r = o.apply(this, arguments); if (OL.on) try { olDecor(); } catch (e) { console.error(e); } return r; });
