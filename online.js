@@ -172,7 +172,7 @@ function olView(m, s, keepScreen) {
     if (!d.userTeam) { olHub("pick"); return; }
     olHubHide(); try { if (typeof MM !== "undefined" && MM.on) mmClose(); } catch (e) { }
     if (!(typeof arc !== "undefined" && arc)) try { const trh = !!document.getElementById("trade-box"), y = scrollY; render(); if (trh) { olNabObnov(true); scrollTo(0, y); } else scrollTo(0, 0); } catch (e) { olChyba(e); }      // otevřený trh zůstane otevřený, i když přijde změna od kamaráda
-    olTimer();
+    olTimer(); setTimeout(olOznUkaz, 300);
 }
 async function olReload() {
     const { F } = await olFb(), d = await F.getDoc(olRef("leagues", OL.lid)); if (!d.exists()) return;
@@ -520,31 +520,50 @@ function olTrhKamos() {      // vybraný tým řídí kamarád: místo verdiktu 
     v.innerHTML = a && b && a.p !== b.p ? `Měnit jde jen hráče na stejné pozici (${a.p} za ${b.p}).` : `Tým řídí kamarád <b>${olEsc(olJm(uid))}</b>. Nabídka mu přijde a sám ji přijme nebo odmítne.`;
 }
 function olNabObnov(trh) { if (trh || document.getElementById("trade-box")) { const t = (document.getElementById("trade-partner-select") || {}).value; showTradeMarket(); const s = document.getElementById("trade-partner-select"); if (t && s && [...s.options].some(o => o.value === t)) { s.value = t; updateTradePartnerOptions(t); } } else render(); }
+function olOzn(s, uid, text) {      // zpráva pro kamaráda, ukáže se mu, až ligu otevře (i když byl mezitím pryč)
+    if (!uid) return; s.ol.ozn = s.ol.ozn || {}; const l = s.ol.ozn[uid] = s.ol.ozn[uid] || []; l.push({ id: olKod().slice(0, 8), t: text, at: Date.now() }); if (l.length > 20) l.splice(0, l.length - 20);
+}
+function olOznUkaz() {
+    if (!OL.on || !OL.st || !OL.user || (typeof arc !== "undefined" && arc) || (OL.live && OL.live.zamek)) return;
+    OL.oznVid = OL.oznVid || new Set(); const l = ((OL.st.ol.ozn || {})[OL.user.uid] || []).filter(x => !OL.oznVid.has(x.id)); if (!l.length) return;
+    l.forEach(x => OL.oznVid.add(x.id));
+    const pred = document.getElementById("ol-mod") && document.querySelector("#ol-mod .ol-ozn"), stare = pred ? pred.innerHTML : "";
+    olModal(`<h2>Zprávy z ligy</h2><div class="ol-ozn">${stare}${l.map(x => `<p data-id="${x.id}">${x.t}<small>${new Date(x.at).toLocaleString("cs-CZ", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</small></p>`).join("")}</div><div class="ol-btns"><button class="go" onclick="olOznOk()">OK</button></div>`);
+}
+async function olOznOk() {
+    const ids = [...document.querySelectorAll("#ol-mod .ol-ozn p[data-id]")].map(p => p.dataset.id), me = OL.user.uid; olModal();
+    try { await olTx(s => { const l = (s.ol.ozn || {})[me]; if (!l || !l.some(x => ids.includes(x.id))) throw new Error(OL_BEZ); s.ol.ozn[me] = l.filter(x => !ids.includes(x.id)); }); } catch (e) { if (e.message !== OL_BEZ) console.error(e); }
+}
 async function olOfferNew() {
     const to = document.getElementById("trade-partner-select").value, give = document.getElementById("trade-my-player").value, get = document.getElementById("trade-their-player").value, cash = Math.max(0, Math.round(typeof tradeCashInput === "function" ? tradeCashInput() : 0)), msg = document.getElementById("trade-result-msg"), me = db.userTeam;
     const a = db.teams[me].roster.find(p => p.n === give), b = db.teams[to] && db.teams[to].roster.find(p => p.n === get), chyba = t => { msg.style.color = "#ef4444"; msg.innerText = t; };
     if (!a || !b) return chyba("Vyber oba hráče."); if (a.p !== b.p) return chyba("Měnit jde jen hráče na stejné pozici (" + a.p + " za " + b.p + ").");
     if (cash > db.club.cash) return chyba("Tolik peněz v klubu nemáš.");
     if ((OL.st.ol.offers || []).some(o => o.from === me && o.to === to && o.give === give && o.get === get)) return chyba("Tuhle nabídku už jsi poslal, čeká na odpověď.");
-    try { const r = await olTx(s => { s.ol.offers = (s.ol.offers || []).concat({ id: olKod().slice(0, 8), from: me, to, give, get, cash, at: Date.now() }); }); { const trh = !!document.getElementById("trade-box"); olView(r.m, r.s); olNabObnov(trh); } olNote("Nabídka odeslána. Kamarád ji uvidí v Trzích a nabídkách.", 1); }
+    try { const r = await olTx(s => { s.ol.offers = (s.ol.offers || []).concat({ id: olKod().slice(0, 8), from: me, to, give, get, cash, at: Date.now() }); olOzn(s, s.ol.hum[to], `📨 <b>${olEsc(OL.name)}</b> ti poslal nabídku: ${olEsc(give)}${cash ? " + " + kc(cash) : ""} za tvého ${olEsc(get)}. Najdeš ji v Trzích a nabídkách.`); }); { const trh = !!document.getElementById("trade-box"); olView(r.m, r.s); olNabObnov(trh); } olNote("Nabídka odeslána. Kamarád ji uvidí v Trzích a nabídkách.", 1); }
     catch (e) { chyba("Nepovedlo se: " + e.message); }
-}async function olOfferNe(id) { try { const r = await olTx(s => { s.ol.offers = (s.ol.offers || []).filter(o => o.id !== id); }); { const trh = !!document.getElementById("trade-box"); olView(r.m, r.s); olNabObnov(trh); } } catch (e) { olNote("Nepovedlo se: " + e.message); } }
+}
+async function olOfferNe(id) { try { const me = db.userTeam; const r = await olTx(s => { const o = (s.ol.offers || []).find(x => x.id === id); s.ol.offers = (s.ol.offers || []).filter(o => o.id !== id);
+        if (o && o.to === me) olOzn(s, s.ol.hum[o.from], `❌ <b>${olEsc(OL.name)}</b> (${olEsc(o.to)}) <b>odmítl</b> tvůj trejd: ${olEsc(o.give)}${o.cash ? " + " + kc(o.cash) : ""} za ${olEsc(o.get)}.`);
+        else if (o && o.from === me) olOzn(s, s.ol.hum[o.to], `↩️ <b>${olEsc(OL.name)}</b> zrušil nabídku: ${olEsc(o.give)} za tvého ${olEsc(o.get)}.`); }); { const trh = !!document.getElementById("trade-box"); olView(r.m, r.s); olNabObnov(trh); } } catch (e) { olNote("Nepovedlo se: " + e.message); } }
 async function olOfferOk(id) {
-    const uid = OL.user.uid;
+    const uid = OL.user.uid; let spatne = null;
     try {
         const r = await olTx(s => {
             const o = (s.ol.offers || []).find(x => x.id === id); if (!o) throw new Error("Nabídka už neplatí.");
             if (s.ol.hum[o.to] !== uid) throw new Error("Nabídka není pro tebe.");
             const A = s.teams[o.from].roster, B = s.teams[o.to].roster, i = A.findIndex(p => p.n === o.give), j = B.findIndex(p => p.n === o.get);
-            s.ol.offers = s.ol.offers.filter(x => x.id !== id); if (i < 0 || j < 0) throw new Error("Hráč už v týmu není, nabídka neplatí.");
-            const Uf = s.ol.U[s.ol.hum[o.from]] || (s.ol.U[s.ol.hum[o.from]] = olUdef()), Ut = s.ol.U[uid] || (s.ol.U[uid] = olUdef());
-            if (o.cash && Uf.club.cash < o.cash) throw new Error("Kamarád už nemá dost peněz.");
+            s.ol.offers = s.ol.offers.filter(x => x.id !== id); const kdo = s.ol.hum[o.from], neplati = d => { olOzn(s, kdo, `⚠️ Trejd s <b>${olEsc(OL.name)}</b> (${olEsc(o.to)}) <b>neproběhl</b>: ${d} (${olEsc(o.give)} za ${olEsc(o.get)})`); spatne = d; };
+            if (i < 0 || j < 0) return neplati("hráč už v týmu není");
+            const Uf = s.ol.U[kdo] || (s.ol.U[kdo] = olUdef()), Ut = s.ol.U[uid] || (s.ol.U[uid] = olUdef());
+            if (o.cash && Uf.club.cash < o.cash) return neplati("na přihozené peníze už nebylo v klubu dost");
             const pa = A[i], pb = B[j]; A[i] = pb; B[j] = pa;
             olSwap(s, () => afterTrade(o.from, o.to, pa, pb));
             if (o.cash) { Uf.club.cash -= o.cash; Uf.club.spent += o.cash; Ut.club.cash += o.cash; Ut.club.earned += o.cash; }
+            olOzn(s, kdo, `✅ <b>${olEsc(OL.name)}</b> (${olEsc(o.to)}) <b>přijal</b> tvůj trejd: ${olEsc(pa.n)}${o.cash ? " + " + kc(o.cash) : ""} odešel, <b>${olEsc(pb.n)}</b> je teď v tvém týmu.`);
             s.tradeLogs = [`🤝 <b>KAMARÁDI:</b> ${o.from} posílá <b>${pa.n}</b> do ${o.to} za <b>${pb.n}</b>${o.cash ? " + " + o.cash.toLocaleString("cs-CZ") + " Kč" : ""}`].concat(s.tradeLogs || []).slice(0, 60);
         });
-        { const trh = !!document.getElementById("trade-box"); olView(r.m, r.s); olNabObnov(trh); } olNote("Výměna proběhla!", 1);
+        { const trh = !!document.getElementById("trade-box"); olView(r.m, r.s); olNabObnov(trh); } if (spatne) olNote("Výměna neproběhla: " + spatne + ". Nabídka je smazaná."); else olNote("Výměna proběhla!", 1);
     } catch (e) { olNote(e.message); const trh = !!document.getElementById("trade-box"); olReload().then(() => olNabObnov(trh)); }
 }
 
@@ -807,6 +826,7 @@ let olJT = 0; new MutationObserver(() => { if (!OL.on || olJT) return; olJT = se
 .ol-lv-m{position:absolute;left:0;right:0;bottom:38%;text-align:center;font-size:1.3em;font-weight:700;text-shadow:0 2px 8px #000;pointer-events:none}.ol-lv-m small{display:block;font-size:.65em;font-weight:500;margin-top:.5em}
 .ol-lv-x{position:absolute;right:14px;top:14px;padding:.45em 1em;border:1px solid #475569;border-radius:.5em;background:rgba(15,23,42,.85);color:#fff;font:700 .8em system-ui,sans-serif;cursor:pointer}
 #ol-chyba{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100000;max-width:min(900px,94vw);background:#7f1d1d;color:#fff;border:2px solid #f87171;border-radius:12px;padding:12px 16px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}#ol-chyba pre{white-space:pre-wrap;font-size:12px;margin:8px 0;max-height:40vh;overflow:auto}#ol-chyba button{padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#7f1d1d;font-weight:700;cursor:pointer}
+.ol-ozn p{margin:.5em 0;padding:.6em .8em;background:rgba(148,163,184,.12);border-radius:.5em;line-height:1.4}.ol-ozn small{display:block;opacity:.6;font-size:.75em;margin-top:.2em}
 .ol-kdo-td{position:relative}.ol-kdo.abs{position:absolute;bottom:1px;margin:0;font-size:.68em;pointer-events:none}.mnu-online{width:auto!important;padding:0 18px!important;font:800 calc(15px * var(--tx,1)) system-ui,sans-serif!important;letter-spacing:1px;gap:8px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center;background:linear-gradient(135deg,#f97316,#ea580c)!important;color:#fff!important;border-radius:999px!important}
 .mnu-online svg{width:20px!important;height:20px!important;flex:none}`;
     document.head.append(st);
