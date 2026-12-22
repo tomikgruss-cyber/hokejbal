@@ -958,7 +958,7 @@ function uiScaleApply() { var m = uiMult(), phone = innerWidth < 1000, z = phone
 function cycleUiSize() { try { localStorage.setItem("hk_uim", String((uiIdx() + 1) % UI_STEPS.length)); } catch (e) {} uiScaleApply(); }
 function musLabel() { return MUS.on ? "Hudba: ZAP" : "Hudba: VYP"; }
 function musArc() { return !!document.getElementById("arc-ov"); }
-function musWant() { return MUS.on && !musArc() && !document.hidden; }
+function musWant() { return MUS.on && !musArc() && !document.hidden && !document.getElementById("gala"); }
 var MUS_PROGS = [
     [{ r: 41, n: [57, 60, 64, 67] }, { r: 40, n: [55, 59, 62, 67] }, { r: 38, n: [53, 57, 60, 64] }, { r: 43, n: [53, 59, 62, 65] }],
     [{ r: 45, n: [60, 64, 67, 71] }, { r: 38, n: [54, 57, 60, 64] }, { r: 43, n: [55, 59, 62, 66] }, { r: 36, n: [55, 59, 62, 64] }],
@@ -1094,6 +1094,8 @@ function modInit() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", modInit); else modInit();
 </script>
+    <!-- počítadlo návštěv (GoatCounter, bez cookies); na tomto počítači (localhost) se nepočítá -->
+    <script>if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) { const g = document.createElement("script"); g.async = true; g.src = "https://gc.zgo.at/count.js"; g.dataset.goatcounter = "https://hokejbal.goatcounter.com/count"; document.head.appendChild(g); }</script>
 </head>
 <body>
 <script>
@@ -1185,7 +1187,7 @@ function formatFileName(name) {
         "HBC Chopped Krasavci": { league: 2, abbr: "CHO", logo: "loga/krasavci.png", players: [{n:"R. Musil", ovr:70, p:"G"}, {n:"M. Hora", ovr:74, p:"D"}, {n:"L. Vajda", ovr:67, p:"D"}, {n:"O. Bína", ovr:69, p:"F"}, {n:"G. Dittrich", ovr:85, p:"F"}, {n:"M. Gjumija", ovr:71, p:"F"}, {n:"M. Molnár", ovr:59, p:"F"}, {n:"R. Kočařík", ovr:78, p:"F"},{n:"D. Ohainka", ovr:76, p:"F"}, {n:"M. Zbořil", ovr:77, p:"D"}, {n:"R. Havlíček", ovr:74, p:"D"}] },
         "HBC Flyers Jihlava": { league: 2, abbr: "FLY", logo: "loga/flyers.png", players: [{n:"V. Drštička", ovr:77, p:"G"}, {n:"L. Gregor", ovr:77, p:"D"}, {n:"M. Kourek", ovr:76, p:"D"}, {n:"L. Pospíchal", ovr:84, p:"F"}, {n:"V. Port", ovr:83, p:"F"}, {n:"O. Jobák", ovr:83, p:"F"}, {n:"R. Smutný", ovr:81, p:"F"}, {n:"D. Mlejnek", ovr:80, p:"F"},{n:"L. Moravský", ovr:76, p:"F"}, {n:"L. Homola", ovr:75, p:"D"}, {n:"A. Richard", ovr:76, p:"D"}] },
         "HBK Bulldogs Brno": { league: 2, abbr: "BUL", logo: "loga/bulldogs.png", players: [{n:"F. Stankay", ovr:86, p:"G"}, {n:"F. Foršt", ovr:88, p:"D"}, {n:"P. Heide", ovr:84, p:"D"}, {n:"F. Emmer", ovr:86, p:"F"}, {n:"J. Havlásek", ovr:84, p:"F"}, {n:"V. Fišar", ovr:84, p:"F"}, {n:"F. Paukrt", ovr:83, p:"F"}, {n:"O. Šír", ovr:82, p:"F"},{n:"M. Cunda", ovr:86, p:"F"}, {n:"M. Dmytryszyn", ovr:81, p:"D"}, {n:"O. Kliment", ovr:80, p:"D"}] },
-        "Nedělní Odreagování": { league: 2, abbr: "NOD", logo: "loga/odreagovani.png", players: [{n:"L. Doležal", ovr:65, p:"G"}, {n:"L. Matoušek", ovr:45, p:"D"}, {n:"V. Hons", ovr:68, p:"D"}, {n:"Š. Molnár", ovr:64, p:"F"}, {n:"I. Molnár", ovr:48, p:"F"}, {n:"R. Kolda", ovr:44, p:"F"},{n:"P. Paprika", ovr:60, p:"F"},{n:"A. Hvězda", ovr:70, p:"F"}, {n:"V. Bouchner", ovr:75, p:"F"}, {n:"M. Bouček", ovr:45, p:"D"}, {n:"J. Matoušek", ovr:45, p:"D"}] },
+        "Nedělní Odreagování": { league: 2, abbr: "NOD", logo: "loga/odreagovani.png", players: [{n:"L. Doležal", ovr:65, p:"G"}, {n:"L. Matoušek", ovr:45, p:"D"}, {n:"V. Hons", ovr:68, p:"D"}, {n:"Š. Molnár", ovr:64, p:"F"}, {n:"I. Molnár", ovr:48, p:"F"}, {n:"R. Kolda", ovr:44, p:"F"},{n:"P. Paprika", ovr:60, p:"F"},{n:"A. Hvězda", ovr:70, p:"F"}, {n:"V. Bouchner", ovr:75, p:"F"}, {n:"M. Bouček", ovr:45, p:"D"}, {n:"E. Krainer", ovr:75, p:"D"}] },
        
     };
 
@@ -4494,7 +4496,7 @@ function arcDrawFaceoffModal(c, F, W, H) {
     c.textAlign = "center"; const ty = fy + 44;
     if (F.phase === "ready" || F.phase === "drop") {
         c.fillStyle = "#fff"; c.font = "bold 20px sans-serif"; c.fillText("Čekej na dopad míčku…", W / 2, ty);
-        c.font = "14px sans-serif"; c.fillStyle = "#e2e8f0"; c.fillText(arc && arc.human2 ? "P1: S / mezerník / páka ▼   ·   P2: ↑ / Enter / páka ▲" : "pak rychle stáhni pravou páku dolů ▼  (↓ / mezerník)", W / 2, ty + 26);
+        c.font = "14px sans-serif"; c.fillStyle = "#e2e8f0"; c.fillText(arc && arc.human2 ? "pravá páka ▼   ·   P1: S / mezerník   ·   P2: ↓ / Enter" : "pak rychle stáhni pravou páku dolů ▼  (↓ / mezerník)", W / 2, ty + 26);
         c.fillStyle = "#fecaca"; c.fillText(arc && arc.human2 ? "předčasně = soupeř vyhraje buly" : "předčasně = buly prohraješ", W / 2, ty + 48);
     } else if (F.phase === "land") {
         c.save(); c.shadowColor = "rgba(250,204,21,.8)"; c.shadowBlur = 18; c.fillStyle = "#facc15"; c.strokeStyle = "#111827"; c.lineWidth = 6; c.font = "bold 46px sans-serif"; c.strokeText("TEĎ!", W / 2, ty + 6); c.fillText("TEĎ!", W / 2, ty + 6); c.restore();
@@ -5098,7 +5100,7 @@ function arcPad() {
         }
         const r3 = gp.buttons[11] && gp.buttons[11].pressed ? 0 : 1, rx = (gp.axes[2] || 0) * r3, ry = (gp.axes[3] || 0) * r3; if (window.arcXSprPad) arcXSprPad(gp, ti, f);
         const pd = { lx: dz(gp.axes[0] || 0), ly: dz(gp.axes[1] || 0), rx: Math.abs(ry) < 0.55 && Math.abs(rx) > 0.3 ? rx : 0, hi: !!(gp.buttons[4] && gp.buttons[4].pressed || gp.buttons[5] && gp.buttons[5].pressed) }; if (ti) A.pad2 = pd; else A.pad = pd;
-        const flick = ti ? ry > 0.65 : ry < -0.65, pull = ti ? ry < -0.65 : ry > 0.65;   // P2 útočí dolů
+        const flick = ry < -0.65, pull = ry > 0.65;   // oba hráči stejně: páka nahoru střílí, dolů napřahuje
         if (flick && !f.flick) (gp.buttons[5] && gp.buttons[5].pressed || gp.buttons[4] && gp.buttons[4].pressed ? arcHigh : arcAction)(rx > 0.35 ? 1 : (rx < -0.35 ? -1 : 0), ti);
         f.flick = flick;
         if (pull && !f.pull) { arcFaceoffPull(ti); arcWindStart(ti); }
@@ -5124,7 +5126,7 @@ function arcKey(e, down) {
     if (down && A.state === "faceoff") {
         if (two) {
             if (code === "KeyS" || code === "Space") { e.preventDefault(); arcFaceoffPull(0); return; }
-            if (code === "ArrowUp" || code === "Enter" || code === "NumpadEnter" || code === "Numpad0") { e.preventDefault(); arcFaceoffPull(1); return; }
+            if (code === "ArrowDown" || code === "Enter" || code === "NumpadEnter" || code === "Numpad0") { e.preventDefault(); arcFaceoffPull(1); return; }
         } else if (code === "ArrowDown" || code === "KeyS" || code === "Space") { e.preventDefault(); arcFaceoffPull(0); return; }
     }
     const m1 = two ? { KeyW: "u", KeyS: "d", KeyA: "l", KeyD: "r" } : { KeyW: "u", ArrowUp: "u", KeyS: "d", ArrowDown: "d", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r" };
@@ -5337,8 +5339,8 @@ function startArcade(h, a, pre) {
             <div id="arc-2p" style="display:none;font-size:13px;text-align:left;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.5);border-radius:10px;padding:8px 12px;">
                 <b>2 hráči na jednom hřišti.</b> Ty (P1) hraješ za svůj tým a útočíš nahoru ▲, P2 hraje za soupeře a útočí dolů ▼.<br>
                 <b>P1:</b> WASD · mezerník střela/hit · G střela nahoru (P2: L) · F přihrávka · buly S/mezerník<br>
-                <b>P2:</b> šipky · Enter střela/hit · pravý Shift přihrávka · buly ↑/Enter<br>
-                <b>Ovladače:</b> první připojený = P1, druhý = P2 (P2 střílí švihnutím páky dolů).</div>
+                <b>P2:</b> šipky · Enter střela/hit · pravý Shift přihrávka · buly ↓/Enter<br>
+                <b>Ovladače:</b> první připojený = P1, druhý = P2. Oba mají stejné ovládání: pravá páka nahoru střela, dolů nápřah a buly.</div>
             <div style="font-size:14px;"><b>Útočíš nahoru ▲, ve 3D s boční TV kamerou doprava ►.</b> Hraje se 3 třetiny, každá trvá 1 minutu (15 herních minut), mezi nimi přestávka.</div>
             <div style="font-size:14px;text-align:left;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 14px;${matchMedia("(pointer:coarse)").matches ? "" : "columns:1 !important;"}">
                 ${matchMedia("(pointer:coarse)").matches ? `<div><b>📱 Telefon / tablet (dotyk):</b><br>prst drž a táhni = hráč jede tím směrem (jako páka, rychlost podle délky tahu); po pustění ještě chvíli dojíždí<br>s pukem: <b>podrž prst na místě</b> = nabíjení střely, <b>pusť</b> = výstřel (před puštěním posuň prst do strany = roh branky, směrem k brance = střela nahoru) · <b>pustění prstu při jízdě</b>: míří-li směr jízdy na spoluhráče, nahraje mu, míří-li na soupeřovu branku, vystřelí (jinak jen dojedeš) · <b>klepnutí</b> nebo rychlý švih = přihrávka (na spoluhráče / směrem švihu) · při jízdě rychlý <b>boční ťuk</b> = klička<br>bez puku: <b>klepnutí</b> = vypíchnutí puku (musíš být u soupeře, nemusí se povést) · rychlý švih směrem k soupeři = <b>hit</b> · klepnutím na hráče se na něj přepneš, sám tě hra přepne, až když puk získá spoluhráč<br>s pukem se vpravo ukážou tři tlačítka pro <b>kličky</b><br>buly: klepni ve chvíli, kdy míček dopadne · mezi třetinami / po gólu klepnutím přeskočíš<br><br><b>Přihrávka:</b> páka určí směr – na spoluhráče, nebo do prázdna. Po přihrávce se automaticky přepneš na příjemce, který se k ní připraví, a střela ho nechá vystřelit z první.<br>Jinak se hráči sami nepřepínají, přepínáš jen ty (RT).<br><br></div>` : ""}
