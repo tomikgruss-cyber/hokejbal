@@ -187,7 +187,7 @@ function gvZive(G, dt) {      // publikum a konfety
 
 /* ---------- lidé v obleku ---------- */
 function gvPostavy(G) {      // moderátor, předávající a všichni nominovaní; kdo je nominovaný dvakrát, sedí jen jednou
-    const os = G.os = [], M = new Map(); G.H = { p: { n: "Moderátor galavečera" }, x: 2.95, z: -0.05, dr: -0.28, tc: "#c9a24a", gen: 1 }; G.P = { p: { n: "Předseda soutěže" }, x: -0.88, z: 0.3, dr: 0, tc: "#8d1f33", gen: 1, sed0: 1 }; G.F = { p: { n: "Fotograf galavečera" }, x: 0, z: 3.5, dr: Math.PI, tc: "#4b5563", gen: 1 }; os.push(G.H, G.P, G.F);
+    const os = G.os = [], M = new Map(); G.H = { p: window.KRIVAN || { n: "Moderátor galavečera" }, x: 2.95, z: -0.05, dr: -0.28, tc: "#2563eb", gen: window.KRIVAN ? 0 : 1 };      /* moderuje Pavel Křivan */ G.P = { p: { n: "Předseda soutěže" }, x: -0.88, z: 0.3, dr: 0, tc: "#8d1f33", gen: 1, sed0: 1 }; G.F = { p: { n: "Fotograf galavečera" }, x: 0, z: 3.5, dr: Math.PI, tc: "#4b5563", gen: 1 }; os.push(G.H, G.P, G.F);
     G.C.forEach(a => a.l.forEach(x => { let o = M.get(x.key); if (!o) { o = { p: x.p || { n: "Trenér " + x.tn }, x, tc: mmRing(x.tn), gen: x.p ? 0 : 1, sed: 1, sed0: x.co }; M.set(x.key, o); } x.o = o; })); const l = [...M.values()].sort((a, b) => hashStr(a.p.n) - hashStr(b.p.n)); l.forEach((o, i) => { o.sx = (i % 2 ? 1 : -1) * (1.2 + Math.floor(i / 2) * 0.8); os.push(o); }); os.forEach(o => { const h = hashStr("pohyb " + o.p.n); o.fz = h % 628 / 100; o.te = 0.9 + (h >> 4) % 20 / 100; o.X = o.Z = o.an = o.S = 0; o.mluv = 0; });
 }
 function gvPostav(G, o) {      // vyrobí postavu
@@ -227,7 +227,7 @@ function gvVolba(G, w) {      // cenu bere někdo od tebe: řeč si vybereš
 function gvStart() {
     if (GV || (typeof arc !== "undefined" && arc)) return; const C = gvNominace(db.teams[db.userTeam].league); if (!C.length) return; if (!document.getElementById("gv-css")) { const s = mmE("style"); s.id = "gv-css"; s.textContent = GV_CSS; document.head.append(s); }
     const G = GV = { C, a: 0, t: 0, i: -1, u: 0, tl: 0, pad: { z: 1 }, e: {}, st0: { swT: 0, fl: 0, fall: 0, wind: 0 }, scv: document.createElement("canvas"), poz: [0, 2, 9, 0, 1.5, 0, 40] }, el = G.el = mmE("div"); G.scv.width = 1280; G.scv.height = 640; el.id = "gala"; G.cv = mmE("canvas", "cv"); G.fa = mmE("div", "fa"); G.ui = mmE("div", "ui"); G.e = { nad: mmE("div", "gv-n"), kar: mmE("div", "gv-k"), pis: mmE("div", "gv-p"), vol: mmE("div", "gv-v"), li: mmE("div", "gv-l"), kon: mmE("div", "gv-z"), fot: mmE("div", "gv-f"), wt: mmE("div", "gv-w", "Připravuje se sál…") }; G.e.vol.style.display = G.e.kon.style.display = "none";
-    const tl = (k, t, f) => { const b = mmE("button", "gv-b"); b.tabIndex = -1; b.append(mmE("kbd", "", k), t); b.onclick = e => { e.stopPropagation(); b.blur(); f(); }; G.e.li.append(b); return b; }; tl("Enter", "Dál", () => gvDal()); tl("Esc", "Ukončit", () => gvZavri()); G.ui.append(...Object.values(G.e)); G.hle = mmE("div", "gv-h"); G.hle.append(mmE("i"), mmE("i"), mmE("i"), mmE("i"), mmE("b")); G.zab = mmE("div", "gv-bl"); el.append(G.cv, G.hle, G.zab, G.fa, G.ui); document.body.append(el);
+    const tl = (k, t, f) => { const b = mmE("button", "gv-b"); b.tabIndex = -1; b.append(mmE("kbd", "", k), t); b.onclick = e => { e.stopPropagation(); b.blur(); f(); }; G.e.li.append(b); return b; }; tl("Enter", "Dál", () => gvDal()); tl("Esc", "Ukončit", () => gvZavri()); G.ui.append(...Object.values(G.e)); G.hle = mmE("div", "gv-h"); G.hle.append(mmE("i"), mmE("i"), mmE("i"), mmE("i"), mmE("b")); G.zab = mmE("div", "gv-bl"); el.append(G.cv, G.hle, G.zab, G.fa, G.ui); document.body.append(el); gvHudba();
     G.cil = (...q) => { G.poz = q; }; G.sh = () => { G.strih = 1; }; db.galaRok = db.seasonYear; try { save(); } catch (e) { } C.forEach(a => { a.l.forEach(gvHlava); (a.zeb || []).forEach(gvLogo); }); try { const c = gvCtx(); if (c && typeof AsHl !== "undefined" && AsHl.c !== c) asHlasyPriprav(); } catch (e) { } gvPostavy(G); gvFit(); addEventListener("resize", gvFit); requestAnimationFrame(gvSmycka);
     const g = window.arc3dStage, t0 = performance.now(), jdi = async () => {
         if (GV !== G) return; if (g && g.can() && !g.ready()) { if (!G.ld) { G.ld = 1; g.load(); } if (performance.now() - t0 < 20000) { setTimeout(jdi, 120); return; } }
@@ -244,7 +244,7 @@ function gvStart() {
 function gvFit() { const G = GV; if (!G) return; const w = innerWidth, h = innerHeight, pt = w < h, k = pt ? w / 620 : Math.min(w / 1440, h / 810); G.el.classList.toggle("pt", pt); G.ui.style.width = w / k + "px"; G.ui.style.height = h / k + "px"; G.ui.style.transform = `scale(${k})`; G.asp = w / h; }
 function gvDal(hned) { const G = GV; if (!G || !G.K) return; if (G.kr && G.kr.kon) { gvZavri(); return; } if (!hned && G.t - (G.ts || -9) < 0.3) return; G.ts = G.t; if (G.kr && G.kr.do) G.kr.do(); G.kr = G.K[++G.i]; G.u = G.aki = 0; G.strih = 1; gvNad(G); gvKarta(G); gvPis(G); gvOdklid(G); G.rec = null; G.kr.od(); if (G.kr.fd) G.fad = 1; }
 function gvZavri() {
-    const G = GV; if (!G) return; GV = null; removeEventListener("resize", gvFit); gvTicho(); G.el.remove();
+    const G = GV; if (!G) return; GV = null; removeEventListener("resize", gvFit); gvTicho(); G.el.remove(); gvHudba();
     if (G.sc) { const P = arc3dDebug.api; G.os.forEach(o => { if (o.f) { const q = o.f.face; if (q && q.hFull) { q.hFull.dispose(); q.hFull = null; } if (o.br) o.br.traverse(b => { if (b.geometry) { b.geometry.dispose(); b.material.dispose(); } }); P.dropFig(o.f); o.f.g.removeFromParent(); } }); G.sc.environment = null; G.sc.traverse(o => { if (o.isSkinnedMesh) return; if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); if (!m.isShaderMaterial) m.dispose(); }); if (o.isLight && o.shadow && o.shadow.map) o.shadow.map.dispose(); }); arc3dStage.close(); }
 }
 function gvKresli(G, dt) {
@@ -274,10 +274,15 @@ addEventListener("keydown", e => {
 
 /* ---------- napojení na konec sezóny ---------- */
 let gvCas = 0;
-function gvCekej(n) {      // po sezóně začne sám, jakmile je vidět obrazovka s mistrem a nic ji nepřekrývá; každou sezónu jednou
-    clearTimeout(gvCas); if (GV || !db.finaleWinner || db.galaRok === db.seasonYear || !document.querySelector(".winner-screen")) return;
+function gvHudba() { try { musApply(); } catch (e) { } }      // chill hudba při galavečeru mlčí (musWant v sezona_3d.html)
+function gvOpona(on) {      // zakryje tabulku s mistrem, dokud nezačne galavečer
+    let e = document.getElementById("gv-opona"); if (!on) { if (e) e.remove(); return; } if (e) return;
+    e = mmE("div"); e.id = "gv-opona"; e.style.cssText = "position:fixed;inset:0;z-index:7990;background:#07060f;"; document.body.append(e);
+}
+function gvCekej(n) {      // po sezóně začne sám hned, jak nic nepřekrývá hru; tabulka s mistrem je do té doby za oponou; každou sezónu jednou
+    clearTimeout(gvCas); if (GV || !db.finaleWinner || db.galaRok === db.seasonYear || !document.querySelector(".winner-screen")) { gvOpona(0); return; } gvOpona(1);
     const zakryto = (typeof arc !== "undefined" && arc) || (typeof MM !== "undefined" && MM.on) || document.hidden || [...document.body.children].some(e => { const s = getComputedStyle(e); return s.position === "fixed" && s.display !== "none" && s.visibility !== "hidden" && s.pointerEvents !== "none" && +s.zIndex > 8000 && e.offsetWidth > innerWidth * 0.8 && e.offsetHeight > innerHeight * 0.8; });
-    n = zakryto ? 0 : (n || 0) + 1; if (n > 4) { try { gvStart(); } catch (e) { console.error("[galavečer]", e); } return; } gvCas = setTimeout(() => gvCekej(n), 300);
+    n = zakryto ? 0 : (n || 0) + 1; if (n > 1) { try { gvStart(); } catch (e) { console.error("[galavečer]", e); } gvOpona(0); return; } gvCas = setTimeout(() => gvCekej(n), 80);
 }
 function gvTlacitko() {
     const w = document.querySelector("#app .winner-screen, .winner-screen"); if (!w || w.querySelector(".gv-vstup") || !db.finaleWinner || !db.userTeam || !db.teams[db.userTeam]) return; let C = []; try { C = gvNominace(db.teams[db.userTeam].league); } catch (e) { console.error("[galavečer]", e); } if (!C.length) return;

@@ -67,6 +67,8 @@ function tex(cv, repeat) {
 }
 function wanted() { return db.arcGfx !== "2d"; }
 // telefon / iPad: lehčí zápas (nízká kvalita automaticky, menší textury, bez vyhlazování hran) - šetří paměť, aby se stránka nezavírala
+// zkušební vzhled hráčů (zatím jen s ?novy=1 v adrese): nízký tenký límec, výstřih níž, kulatější ramena
+const NOVY = /[?&]novy=1/.test(location.search);
 const MOB = (() => { const u = navigator.userAgent || ""; return /iPhone|iPad|iPod|Android/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); })();
 function camMode() { const K = typeof arc !== "undefined" && arc && arc.train; if (K && K.cam !== undefined) return K.cam; return typeof db.arcCam === "number" ? db.arcCam : 1; }
 const CAM_NHL = { dal: 14, vys: 10.2, pred: 3.6 };      // kamera za hráčem
@@ -162,6 +164,7 @@ function build() {
         @keyframes a3up{from{opacity:0;transform:translateY(60px);}to{opacity:1;transform:none;}} @keyframes a3wide{from{clip-path:inset(0 100% 0 0);}to{clip-path:inset(0 0 0 0);}}
         @media (max-width:37.5em){.a3-pre{bottom:150px;} .a3-pre small{font-size:12px;padding:3px 12px;} .a3-pre .tm{gap:7px;padding:7px 8px;border-left-width:5px;flex-direction:column;} .a3-pre .tm.r{border-right-width:5px;flex-direction:column;} .a3-pre img{width:50px;height:50px;} .a3-pre b{font-size:14px;} .a3-pre i{font-size:15px;padding:0 2px;} .a3-bar{bottom:150px;height:92px;} .a3-bar .lg{display:none;} .a3-bar .ph{width:92px;height:96px;bottom:34px;} .a3-bar .ph canvas,.a3-bar .ph img{width:88px;height:96px;} .a3-bar .ph .rd{width:72px;height:72px;} .a3-bar .st{margin-left:92px;} .a3-bar .tt{display:none;} .a3-bar .c small{font-size:9px;letter-spacing:0;} .a3-bar .c b{font-size:19px;} .a3-bar .nm{gap:7px;padding:3px 9px;height:34px;border-bottom-width:4px;} .a3-bar .nm b{font-size:16px;} .a3-bar .nm span{font-size:18px;} .a3-bar .nm i{font-size:10px;letter-spacing:.5px;}}
         .a3-cup{left:0;right:0;bottom:9%;display:none;justify-content:center;align-items:center;gap:16px;} .a3-cup.on{display:flex;} .a3-cup img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px #000);} .a3-cup div{padding:8px 24px 10px 18px;background:linear-gradient(90deg,rgba(5,10,22,.92),rgba(5,10,22,.6));border-left:7px solid;line-height:1.12;animation:a3in .5s both cubic-bezier(.2,.9,.3,1);} .a3-cup b{display:block;font-size:46px;font-weight:700;text-transform:uppercase;color:#ffd54a;} .a3-cup small{display:block;font-size:16px;letter-spacing:2px;color:#e2e8f0;} .a3-cup.k3{bottom:auto;top:34px;justify-content:flex-start;left:40px;} .a3-cup.k3 b{font-size:32px;} .a3-cup.k3 img{width:58px;height:58px;}
+        .a3-vf{position:absolute;inset:5% 6%;display:none;pointer-events:none;font-family:"Oswald","Arial Narrow",sans-serif;color:#fff;zoom:var(--a3k,1);} .a3-vf.on{display:block;} .a3-vf::before{content:"";position:fixed;inset:0;box-shadow:inset 0 0 180px 60px rgba(0,0,0,.7);} .a3-vf::after{content:"+";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:40px;font-weight:300;opacity:.7;} .a3-vf i{position:absolute;width:46px;height:46px;border:3px solid rgba(255,255,255,.85);} .a3-vf i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;} .a3-vf i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;} .a3-vf i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;} .a3-vf i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;} .a3-vf b{position:absolute;left:62px;top:8px;color:#ef4444;font-size:24px;letter-spacing:2px;animation:a3rec 1s steps(2) infinite;} .a3-vf span{position:absolute;left:62px;bottom:8px;font-size:22px;letter-spacing:1px;} .a3-vf img{position:absolute;right:14px;bottom:14px;width:96px;opacity:.92;border-radius:6px;} @keyframes a3rec{50%{opacity:.15;}}
         .a3-photo{display:none;inset:0;border:16px solid #f8fafc;border-bottom-width:30px;box-sizing:border-box;box-shadow:inset 0 0 60px rgba(0,0,0,.5);}
         @media (max-width:37.5em){.a3-cup{bottom:140px;gap:8px;} .a3-cup img{width:52px;height:52px;} .a3-cup b{font-size:25px;} .a3-cup small{font-size:12px;letter-spacing:1px;} .a3-cup.k3{bottom:auto;top:22px;left:18px;} .a3-cup.k3 b{font-size:20px;} .a3-cup.k3 img{width:40px;height:40px;} .a3-photo{border-width:9px;border-bottom-width:18px;}}
         .a3-post{left:0;top:0;display:none;color:#fde047;font:italic 900 34px sans-serif;text-shadow:0 0 4px #0b1220,0 2px 6px #0b1220,0 0 18px rgba(253,224,71,.6);}
@@ -1436,6 +1439,7 @@ function updateMarkers(A) {
         const ph = A.ph && A.ph[ti]; if (ph) mark(p.x, p.y, 26, "#fde047", 1, { prog: Math.min(1, ph.t / 0.45), w: 0.13 });
         if (A.bap && A.bapAsk && A.time < A.bapAsk.t) mark(p.x, p.y, 29 + Math.sin(A.time * 14) * 2.5, "#facc15", 0.9, { w: 0.08 });
     });
+    if (live && A.aimPt && A.time - A.aimPt.t < 0.8 && A.time >= A.aimPt.t) { const k = 1 - (A.time - A.aimPt.t) / 0.8; mark(A.aimPt.x, A.aimPt.y, 8 + 7 * (1 - k), "#fde047", 0.95 * k, { w: 0.22, fill: 0.3 * k }); }      // místo, kam hráč mířil
     const o = P.owner;
     if (o && A.state === "play" && arcHumT(o.ti)) {       // stejná nápověda přihrávky jako ve 2D
         const T0 = A.T[o.ti], iv = arcInputVec(o.ti), im = Math.hypot(iv.x, iv.y), gk = !!o.goalie;
@@ -1510,7 +1514,7 @@ function updateFx(A, dt) {
     // světla: maják při gólu zalije okolí branky, trefená tyč se rozzáří
     const on = A.state === "goal" && A.lampX, pul = on && Math.sin(A.time * 22) > -0.2 ? 1 : 0; R.goalLight.intensity = damp(R.goalLight.intensity, pul * 42, 24, dt || 0.016); if (on) R.goalLight.position.x = Math.sign(A.lampX - ARC.CX) * (GLX + 1.2);
     [-1, 1].forEach(d => { const h = A.post && Math.sign(A.post.x - ARC.CX) === d; R.goals[d].post.emissiveIntensity = h ? 1.6 * (1 - A.post.t / 0.9) : 0; });
-    const e = R.postEl, sh = A.post && !A.post.bar && A.state === "play"; if (sh) { const q = project(A.post.x, A.post.y, 1.7); e.style.display = "block"; e.style.opacity = Math.min(1, (0.9 - A.post.t) * 3); const k = arcUiK.k; e.style.transformOrigin = "0 0"; e.style.transform = `translate(${(q.x - 35 * k).toFixed(1)}px,${(q.y - (40 + A.post.t * 22) * k).toFixed(1)}px) scale(${k.toFixed(3)})`; } else if (e.style.display !== "none") e.style.display = "none";
+    const e = R.postEl, sh = false; if (sh) { const q = project(A.post.x, A.post.y, 1.7); e.style.display = "block"; e.style.opacity = Math.min(1, (0.9 - A.post.t) * 3); const k = arcUiK.k; e.style.transformOrigin = "0 0"; e.style.transform = `translate(${(q.x - 35 * k).toFixed(1)}px,${(q.y - (40 + A.post.t * 22) * k).toFixed(1)}px) scale(${k.toFixed(3)})`; } else if (e.style.display !== "none") e.style.display = "none";
 }
 /* =====================================================================
    HRÁČI, BRANKÁŘI A ROZHODČÍ
@@ -1518,11 +1522,11 @@ function updateFx(A, dt) {
    Síť je společná pro všechny hráče stejného typu, vlastní mají jen texturu (dres, jméno, číslo) a obličej.
    Textura 1024×1024:  trup (nahoře) | rukáv P, rukáv L, kalhoty, štulpny (uprostřed) | vzorník barev, maska, betony (dole)
    ===================================================================== */
-const BONES = ["hip", "spn", "chs", "hed", "uaR", "faR", "haR", "uaL", "faL", "haL", "thR", "shR", "ftR", "thL", "shL", "ftL", "stk", "bld"];
+const BONES = ["hip", "spn", "chs", "hed", "uaR", "faR", "haR", "uaL", "faL", "haL", "thR", "shR", "ftR", "thL", "shL", "ftL", "stk", "bld", "lap"];      // lap = prsty lapačky (kloub, kterým se zavírá)
 const BI = {}; BONES.forEach((b, i) => BI[b] = i);
 const SH = 0.205, HP = 0.095, L_UA = 0.28, L_FA = 0.25, L_HD = 0.07, L_TH = 0.43, L_SH = 0.41, STICK = 1.3;
 const REST = { hip: [0, 0.96, 0], spn: [0, 1.08, 0], chs: [0, 1.27, 0], hed: [0, 1.53, 0], uaR: [0, 1.43, SH], faR: [0, 1.15, SH], haR: [0, 0.9, SH], uaL: [0, 1.43, -SH], faL: [0, 1.15, -SH], haL: [0, 0.9, -SH],
-    thR: [0, 0.93, HP], shR: [0, 0.5, HP], ftR: [0, 0.09, HP], thL: [0, 0.93, -HP], shL: [0, 0.5, -HP], ftL: [0, 0.09, -HP], stk: [0, 0, 0], bld: [0, -STICK, 0] };
+    thR: [0, 0.93, HP], shR: [0, 0.5, HP], ftR: [0, 0.09, HP], thL: [0, 0.93, -HP], shL: [0, 0.5, -HP], ftL: [0, 0.09, -HP], stk: [0, 0, 0], bld: [0, -STICK, 0], lap: [0, 0.9, -SH] };
 const UV = { torso: [0, 0, 1024, 512], slR: [0, 512, 256, 256], slL: [256, 512, 256, 256], pants: [512, 512, 256, 256], sock: [768, 512, 256, 256], pad: [512, 768, 512, 256], blk: [0, 896, 512, 128], strap: [512, 768, 512, 64], gplate: [512, 832, 128, 128], gcuff: [640, 832, 128, 128] };      // betony a vyrážečka mají vlastní kresbu
 const SW = ["skin", "glove", "shoe", "sole", "black", "helm", "white", "wood", "tape", "trim", "steel", "dark", "body", "gmain", "gacc", "glace"];   // políčka (gmain a gacc: u hráče dlaň a manžeta rukavice) vzorníku barev
 
@@ -1567,6 +1571,13 @@ const gs1 = (x, w) => Math.exp(-x * x / (2 * w * w)), FOLD = {
     pants: (a, y, c, s) => 0.0055 * smooth((c - 0.1) / 0.5) * gs1(y - 0.79, 0.055) - 0.0045 * gs1(y - 0.715, 0.008) * smooth((c + 0.2) / 0.4) + 0.005 * smooth((c - 0.1) / 0.5) * gs1(y - 0.665, 0.03) + 0.0035 * Math.sin(6 * a + 1) * smooth((0.68 - y) / 0.08) + 0.0025 * Math.sin(5 * a + 30 * y) * (c < 0 ? -c : 0),
     sock: (a, y, c, s) => { const f = Math.max(0, c); return 0.0095 * f * f * gs1(y - 0.515, 0.032) - 0.0045 * f * gs1(y - 0.452, 0.009) + 0.0055 * Math.pow(f, 5) * gs1(y - 0.31, 0.09) + 0.0075 * Math.max(0, -c) * gs1(y - 0.36, 0.06) + 0.0022 * Math.sin(120 * y + 2 * s) * gs1(y - 0.15, 0.03); }
 };
+// zkušební vzhled: záhyby zhruba dvakrát hlubší a dres svisle splývá od hrudi dolů (zvlní se, jak visí přes chrániče)
+const FOLD2 = {
+    torso: (a, y, c, s) => 1.9 * FOLD.torso(a, y, c, s) + smooth((1.3 - y) / 0.35) * smooth((y - 0.83) / 0.03) * (0.007 * Math.sin(8 * a + 0.6 * Math.sin(3 * a) + 3 * y) + 0.0035 * Math.sin(15 * a - 9 * y)) + 0.006 * gs1(y - 1.34, 0.06) * Math.pow(Math.abs(s), 6) * Math.sin(70 * y),
+    sleeve: (a, y, c, s) => 1.8 * FOLD.sleeve(a, y, c, s) + 0.003 * Math.sin(5 * a + 40 * y) * gs1(y - 1.25, 0.08),
+    pants: (a, y, c, s) => 1.6 * FOLD.pants(a, y, c, s),
+    sock: (a, y, c, s) => 1.3 * FOLD.sock(a, y, c, s)
+};
 // trubka z prstenců: r = { c:[x,y,z], a:poloměr ve směru A, b:ve směru B, w:váhy kostí nebo funkce(cos, sin) }
 Geo3.prototype.loft = function (mat, rings, o) {
     const n = o.seg || 16, A = o.A || [1, 0, 0], B = o.B || [0, 0, 1], e = 2 / (o.e || 2), a0 = (o.a0 === undefined ? 90 : o.a0) * Math.PI / 180, sw = Array.isArray(o.uv) ? o.uv : typeof o.uv === "string" && !UV[o.uv] ? swUV(o.uv) : null, R0 = sw ? null : UV[o.uv];
@@ -1581,7 +1592,7 @@ Geo3.prototype.loft = function (mat, rings, o) {
 // hotový tvar z Three.js přilepený na jednu kost
 Geo3.prototype.prim = function (mat, g, bone, uv) {
     const c = swUV(uv), P = g.attributes.position, N = g.attributes.normal, base = this.p.length / 3;
-    for (let i = 0; i < P.count; i++) this.vert([P.getX(i), P.getY(i), P.getZ(i)], [N.getX(i), N.getY(i), N.getZ(i)], c, typeof bone === "string" ? [[bone, 1]] : bone);
+    for (let i = 0; i < P.count; i++) this.vert([P.getX(i), P.getY(i), P.getZ(i)], [N.getX(i), N.getY(i), N.getZ(i)], c, typeof bone === "string" ? [[bone, 1]] : typeof bone === "function" ? bone([P.getX(i), P.getY(i), P.getZ(i)]) : bone);
     if (g.index) for (let i = 0; i < g.index.count; i++) this.idx[mat].push(base + g.index.getX(i)); else for (let i = 0; i < P.count; i++) this.idx[mat].push(base + i);
     g.dispose();
 };
@@ -1596,13 +1607,14 @@ const wire = (pts, r) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => 
 
 // kind: "p" hráč, "g" brankář, "r" rozhodčí
 function bodyGeo(kind, hand, gs) {
-    const G = new Geo3(), gk = kind === "g", k = gk ? 1.14 : 1, ka = gk ? 1.22 : 1, sb = R.q > 1 ? 4 : R.q > 0 ? 3 : 1, sg = (a, b) => R.q > 0 ? b : a, FL = R.q > 0 ? FOLD : {};
+    const G = new Geo3(), gk = kind === "g", k = gk ? 1.14 : 1, ka = gk ? 1.22 : 1, sb = R.q > 1 ? 4 : R.q > 0 ? 3 : 1, sg = (a, b) => R.q > 0 ? b : a, FL = R.q > 0 ? (NOVY ? FOLD2 : FOLD) : {};
     // dres: volný střih přes chrániče ramen, lem se hýbe i se stehny
     const hem = t => (c, s) => [["hip", 1 - t], [s > 0 ? "thR" : "thL", t * Math.min(1, Math.abs(s) * 1.6 + 0.05)]];
-    G.loft(0, [ring(0, 1.535, 0, 0.066, 0.072, "chs"), ring(0, 1.52, 0, 0.083, 0.1, "chs"), ring(-0.005, 1.492, 0, 0.11 * k, 0.165 * k, "chs"), ring(0, 1.45, 0, 0.138 * k, 0.222 * k, "chs"), ring(0.005, 1.38, 0, 0.16 * k, 0.246 * k, "chs"), ring(0.008, 1.29, 0, 0.167 * k, 0.24 * k, "chs"),
+    G.loft(0, [...(NOVY ? [ring(0, 1.508, 0, 0.068, 0.075, "chs"), ring(0, 1.5, 0, 0.088, 0.112, "chs"), ring(-0.004, 1.482, 0, 0.115 * k, 0.178 * k, "chs"), ring(0, 1.455, 0, 0.136 * k, 0.215 * k, "chs"), ring(0.003, 1.42, 0, 0.152 * k, 0.24 * k, "chs")] : [ring(0, 1.535, 0, 0.066, 0.072, "chs"), ring(0, 1.52, 0, 0.083, 0.1, "chs"), ring(-0.005, 1.492, 0, 0.11 * k, 0.165 * k, "chs"), ring(0, 1.45, 0, 0.138 * k, 0.222 * k, "chs")]), ring(0.005, 1.38, 0, 0.16 * k, 0.246 * k, "chs"), ring(0.008, 1.29, 0, 0.167 * k, 0.24 * k, "chs"),
         ring(0.006, 1.19, 0, 0.162 * k, 0.225 * k, [["chs", 0.5], ["spn", 0.5]]), ring(0.002, 1.09, 0, 0.158 * k, 0.215 * k, [["spn", 0.75], ["hip", 0.25]]), ring(0, 0.99, 0, 0.162 * k, 0.215 * k, [["spn", 0.25], ["hip", 0.75]]), ring(0, 0.9, 0, 0.17 * k, 0.222 * k, hem(0.25)), ring(0, 0.83, 0, 0.176 * k, 0.228 * k, hem(0.45)), ring(0, 0.82, 0, 0.15, 0.2, hem(0.45))], { seg: sg(28, 52), uv: "torso", e: 2.3, sub: sb, fold: FL.torso });
     // úpletový límec v barvě lemu dresu
-    G.loft(0, [ring(0, 1.492, 0, 0.1, 0.138, "chs"), ring(0, 1.516, 0, 0.091, 0.114, "chs"), ring(0, 1.538, 0, 0.0815, 0.093, "chs"), ring(0, 1.55, 0, 0.0745, 0.082, "chs"), ring(0, 1.549, 0, 0.0675, 0.074, "chs"), ring(0, 1.525, 0, 0.062, 0.068, "chs")], { seg: 32, uv: [0.25, 1 - 9 / 1024] });
+    if (NOVY) G.loft(0, [ring(0, 1.497, 0, 0.09, 0.115, "chs"), ring(0, 1.508, 0, 0.078, 0.088, "chs"), ring(0, 1.514, 0, 0.07, 0.077, "chs"), ring(0, 1.51, 0, 0.065, 0.071, "chs"), ring(0, 1.5, 0, 0.062, 0.068, "chs")], { seg: 32, uv: [0.25, 1 - 9 / 1024] });
+    else G.loft(0, [ring(0, 1.492, 0, 0.1, 0.138, "chs"), ring(0, 1.516, 0, 0.091, 0.114, "chs"), ring(0, 1.538, 0, 0.0815, 0.093, "chs"), ring(0, 1.55, 0, 0.0745, 0.082, "chs"), ring(0, 1.549, 0, 0.0675, 0.074, "chs"), ring(0, 1.525, 0, 0.062, 0.068, "chs")], { seg: 32, uv: [0.25, 1 - 9 / 1024] });
     // kalhoty: pas
     G.loft(0, [ring(0, 1.0, 0, 0.13, 0.17, "hip"), ring(0, 0.9, 0, 0.145, 0.185, "hip"), ring(0, 0.82, 0, 0.12, 0.17, "hip"), ring(0, 0.78, 0, 0.01, 0.05, "hip")], { seg: 16, uv: [544 / 1024, 1 - 530 / 1024] });
     for (const [q, s] of [["R", 1], ["L", -1]]) {
@@ -1835,25 +1847,63 @@ function stickGeo(G, gk, hand) {
 }
 
 // lapačka: hluboká kapsa mezi palcem a prsty, výplet, polstrovaný hřbet po prstech a široká manžeta. Dlaň míří k +X, prsty k -Y, palec k -Z.
+let TRAP_C = [0.1, 0.745, -0.2]; const TRAP_A = 0.72;      // střed lapačky v klidové póze a úhel výpletu (kloub vede od patky k výpletu)
+// zavření lapačky: kost prstů = kost ruky otočená kolem kloubu o úhel k (0 otevřená, 1 zavřená)
+function trapClose(f, k) {
+    const h = f.bones[BI.haL], l = f.bones[BI.lap]; l.position.copy(h.position); l.quaternion.copy(h.quaternion); if (k < 0.002) return;
+    const c = V(TRAP_C[0] - REST.haL[0], TRAP_C[1] - REST.haL[1], TRAP_C[2] - REST.haL[2]), q = new T.Quaternion().setFromAxisAngle(V(0, -Math.cos(TRAP_A), -Math.sin(TRAP_A)), -1.15 * k);
+    l.quaternion.multiply(q); l.position.add(c.clone().sub(c.clone().applyQuaternion(q)).applyQuaternion(h.quaternion));
+}
 function trapper(G, z) {
-    const C = [0.1, 0.745, z - 0.02], R0 = a => { const c = Math.cos(a), s = Math.sin(a), web = Math.exp(-Math.pow(a - 0.72, 2) / 0.16); return (0.148 * 0.128 / Math.hypot(0.128 * c, 0.148 * s)) * (1 + 0.16 * web - 0.1 * Math.exp(-Math.pow(Math.abs(a) - Math.PI, 2) / 0.3)); };
-    const wrap = a => a > Math.PI ? a - 2 * Math.PI : a, pt = (a, r, x) => [C[0] + x, C[1] - Math.cos(a) * r, C[2] - Math.sin(a) * r], rim = a => 0.052 + 0.022 * Math.cos(a - 0.4) + 0.014 * Math.sin(2 * a);
-    const web = a => a > 0.3 && a < 1.14, B = [["haL", 1]], N = 48;
-    // vnitřek: dlaň a kapsa, nejhlubší směrem k výpletu
-    const inner = (uv, keep, dx) => G.grid(1, N, 10, (i, j) => { const a = wrap(i / N * 2 * Math.PI), q = 1 - j / 10, r = R0(a) * 0.97 * q, dep = rim(a) - 0.098 * (1 - Math.pow(q, 2.6)) * (1 + 0.15 * Math.cos(a - 0.7) * q), seam = 0.006 * Math.abs(Math.cos(a * 4.5)) * smooth((q - 0.3) * 4) * smooth((1 - q) * 8); return { p: pt(a, r, dep + seam + dx), o: [C[0] - 0.9, C[1], C[2]], u: swUV(uv), b: B }; }, true, (i, j) => { const a = wrap((i + 0.5) / N * 2 * Math.PI); return keep !== (web(a) && j < 6); });
-    inner("gmain", false, 0); inner("black", true, -0.004);
-    // hřbet s prsty
-    G.grid(1, N, 10, (i, j) => { const a = wrap(i / N * 2 * Math.PI), q = 1 - j / 10, r = R0(a) * (j === 0 ? 1 : 1.03 * Math.sin(q * Math.PI / 2)), y = Math.cos(a) * r, f = y > -0.02 ? 0.009 * Math.abs(Math.cos((Math.sin(a) * r + 0.02) * 46)) : 0; return { p: pt(a, r, j === 0 ? rim(a) : rim(a) - 0.02 - (0.125 + f) * (1 - Math.pow(q, 3.2))), o: [C[0] + 0.9, C[1], C[2]], u: swUV("gmain"), b: B }; }, true);
-    // lem, výplet a tkaničky
-    const loop = []; for (let i = 0; i < 40; i++) { const a = wrap(i / 40 * 2 * Math.PI), p = pt(a, R0(a), rim(a)); loop.push(new T.Vector3(p[0], p[1], p[2])); } G.prim(1, new T.TubeGeometry(new T.CatmullRomCurve3(loop, true), 72, 0.0135, 8, true), "haL", "gacc");
-    const lace = (a, q0, b, q1) => { const P = [[a, q0], [(a + b) / 2, (q0 + q1) / 2], [b, q1]].map(([t, q]) => pt(t, R0(t) * q, rim(t) - 0.075 * (1 - Math.pow(q, 2.6)) + 0.004)); G.prim(1, wire(P, 0.0034), "haL", "glace"); };
-    [0.34, 0.44, 0.54, 0.9, 1.0, 1.1].forEach(t => lace(t, 1, t, 0.5)); [0.6, 0.72, 0.84].forEach(q => { lace(0.32, q, 0.62, q); lace(0.82, q, 1.12, q); });
-    G.grid(1, 6, 8, (i, j) => { const q = 1 - j / 8 * 0.62, a = 0.72 + (i / 6 - 0.5) * (0.22 + 0.5 * Math.pow(j / 8, 5)) / Math.sqrt(q); return { p: pt(a, R0(a) * q, rim(a) - 0.075 * (1 - Math.pow(q, 2.6)) + 0.009), o: [C[0] - 0.9, C[1], C[2]], u: swUV("gacc"), b: B }; });      // pás výpletu ve tvaru T
-    for (let i = 0; i < 26; i++) { const a = wrap(1.4 + i * 0.196), r = R0(a), x = rim(a); G.prim(1, wire([pt(a - 0.03, r * 0.91, x + 0.006), pt(a, r, x + 0.0155), pt(a + 0.03, r * 1.09, x + 0.004)], 0.0032), "haL", "glace"); }      // šněrování lemu
-    // zápěstí a manžeta na předloktí
+    // obrys podle fotek: vysoká prstová část se zaobleným koncem, rovná palcová strana, nahoře mezi palcem a prsty síťový košíček, dole rovná manžeta se značkou
+    const C = [0.1, 0.72, z - 0.02], pw = (x, n) => Math.pow(Math.abs(x), n);
+    const R0 = a => { const c = Math.cos(a), s = Math.sin(a), U = c >= 0 ? 0.178 : 0.088, W = s >= 0 ? 0.102 : 0.122, n = s >= 0 ? 3.2 : 2.3; return 1 / Math.pow(pw(c / U, n) + pw(s / W, n), 1 / n) * (1 + 0.07 * Math.exp(-Math.pow(a - 0.72, 2) / 0.12)); };
+    const wrap = a => a > Math.PI ? a - 2 * Math.PI : a, pt = (a, r, x) => [C[0] + x, C[1] - Math.cos(a) * r, C[2] - Math.sin(a) * r], rim = a => 0.03 + 0.012 * Math.cos(a - 0.4) + 0.008 * Math.sin(2 * a);
+    const A0 = 0.27, A1 = 1.2, Q0 = 0.4, web = a => a > A0 && a < A1, N = 64; TRAP_C = C;
+    // prstová polovina (za čarou od patky k výpletu) visí na kosti lap, pruh 5 cm kolem kloubu se plynule míchá, aby se kůže netrhala
+    const B = q => { const s = (C[2] - q[2]) * Math.cos(TRAP_A) - (C[1] - q[1]) * Math.sin(TRAP_A), w = clamp(0.5 - s / 0.05, 0, 1); return w < 0.005 ? [["haL", 1]] : w > 0.995 ? [["lap", 1]] : [["haL", 1 - w], ["lap", w]]; };
+    const dep = (a, q) => rim(a) - 0.05 * (1 - Math.pow(q, 1.8)) * (1 + 0.5 * Math.exp(-Math.pow(a - 0.72, 2) / 0.2) * q);      // mělká dlaň, nejhlubší pod košíčkem
+    const hole = (i, j, n) => { const a = wrap((i + 0.5) / N * 2 * Math.PI); return web(a) && j < n; };      // košíček je průhledný: kůže tam není, jen síť
+    // dlaň a kapsa (prošití do kosočtverců jako na fotce)
+    G.grid(1, N, 10, (i, j) => { const a = wrap(i / N * 2 * Math.PI), q = 1 - j / 10, r = R0(a) * 0.97 * q, seam = 0.005 * Math.abs(Math.cos(a * 5)) * smooth((q - 0.3) * 4) * smooth((1 - q) * 8); const p = pt(a, r, dep(a, q) + seam); return { p, o: [C[0] - 0.9, C[1], C[2]], u: swUV("gmain"), b: B(p) }; }, true, (i, j) => hole(i, j, 6));
+    // hřbet s prsty (zaoblený, polstrovaný)
+    G.grid(1, N, 10, (i, j) => { const a = wrap(i / N * 2 * Math.PI), q = 1 - j / 10, r = R0(a) * (j === 0 ? 1 : 1.03 * Math.sin(q * Math.PI / 2)), y = Math.cos(a) * r, f = y > -0.02 ? 0.008 * Math.abs(Math.cos((Math.sin(a) * r + 0.02) * 40)) : 0; const p = pt(a, r, j === 0 ? rim(a) : rim(a) - 0.02 - (0.12 + f) * (1 - Math.pow(q, 3.2))); return { p, o: [C[0] + 0.9, C[1], C[2]], u: swUV("gmain"), b: B(p) }; }, true, (i, j) => hole(i, j, 6));
+    // srolovaný lem kolem celé lapačky
+    const loop = []; for (let i = 0; i < 64; i++) { const a = wrap(i / 64 * 2 * Math.PI), p = pt(a, R0(a), rim(a)); loop.push(new T.Vector3(p[0], p[1], p[2])); } G.prim(1, new T.TubeGeometry(new T.CatmullRomCurve3(loop, true), 128, 0.0095, 8, true), B, "gmain");
+    // okraje košíčku: palcový sloupek a prstová hrana, na které je síť přišněrovaná
+    const edge = pts => G.prim(1, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], p[2]))), pts.length * 4, 0.008, 8), B, "gacc");
+    const col = (a, s) => { const P = []; for (let k = 0; k <= 6; k++) { const q = Q0 + (1 - Q0) * k / 6; P.push(pt(a, R0(a) * q, dep(a, q) + s)); } return P; };
+    edge(col(A0, 0)); edge(col(A1, 0)); { const P = []; for (let k = 0; k <= 8; k++) { const a = A0 + (A1 - A0) * k / 8; P.push(pt(a, R0(a) * Q0, dep(a, Q0))); } edge(P); }
+    // síť košíčku: kosočtverce, prohnutá jako kapsa
+    const net = (u, v) => { const a = A0 + (A1 - A0) * u, q = Q0 + (1 - Q0) * v; return pt(a, R0(a) * q, dep(a, q) - 0.012 * Math.sin(u * Math.PI) * Math.sin(v * Math.PI)); };
+    [1, -1].forEach(f2 => { for (let k = -1.05; k <= 2.05; k += 0.15) { const P = []; for (let u = 0; u <= 1.0001; u += 0.04) { const v = f2 > 0 ? k - u : u - k + 0.5; if (v >= 0 && v <= 1) P.push(net(u, v)); } if (P.length > 2) G.prim(1, wire(P, 0.0024), B, "glace"); } });
+    // šněrování: lem po obvodu a sloupky košíčku
+    for (let i = 0; i < 34; i++) { const a = wrap(A1 + 0.15 + i * (2 * Math.PI - (A1 - A0) - 0.3) / 33), r = R0(a), x = rim(a); G.prim(1, wire([pt(a - 0.02, r * 0.955, x + 0.006), pt(a, r, x + 0.011), pt(a + 0.02, r * 1.03, x + 0.001)], 0.0024), B, "glace"); }
+    [A0, A1].forEach(a => { for (let k = 0; k < 6; k++) { const q = Q0 + (1 - Q0) * (k + 0.5) / 6, d = a === A0 ? -1 : 1; G.prim(1, wire([pt(a - 0.05 * d, R0(a) * q * 0.99, dep(a, q) + 0.004), pt(a, R0(a) * q, dep(a, q) + 0.013), pt(a + 0.07 * d, R0(a) * q * 1.01, dep(a, q) + 0.002)], 0.0028), B, "glace"); } });
+    // polstrovaný hřbet: dvě prošité destičky přes prsty (fotka 1 a 5)
+    [[0.69, 0.05, 0.078, 0.0], [0.612, 0.036, 0.07, 0.006]].forEach(([y, ry, rz, dx]) => G.prim(1, new T.SphereGeometry(1, 20, 12).scale(0.016, ry, rz).translate(C[0] - 0.098 + dx, y, C[2] + 0.02), B, "gacc"));
+    // zápěstí a rovná manžeta se značkou (plocha dole, celá šířka lapačky)
     G.loft(1, [ring(0, 0.96, z, 0.052, 0.056, "faL"), ring(0.005, 0.9, z, 0.05, 0.06, [["faL", 0.4], ["haL", 0.6]]), ring(0.0, 0.84, z, 0.04, 0.066, "haL"), ring(0.0, 0.8, z, 0.03, 0.05, "haL")], { seg: 14, uv: "black" });
+    const zc = C[2] + 0.006, cw = [["haL", 1]], ct = [["haL", 0.7], ["faL", 0.3]];
+    G.loft(1, [ring(0.035, 0.972, zc, 0.03, 0.08, ct), ring(0.035, 0.962, zc, 0.066, 0.118, ct), ring(0.04, 0.9, zc, 0.07, 0.122, cw), ring(0.042, 0.81, zc, 0.068, 0.12, cw), ring(0.04, 0.797, zc, 0.03, 0.09, cw)], { seg: 28, uv: "gmain", e: 5 });
+    G.prim(1, new T.BoxGeometry(0.006, 0.014, 0.236).translate(0.11, 0.82, zc), cw, "gacc"); G.prim(1, new T.BoxGeometry(0.006, 0.01, 0.236).translate(0.11, 0.948, zc), cw, "gacc");      // pruhy na manžetě
     G.loft(1, [ring(0, 1.135, z, 0.085, 0.085, "faL"), ring(0, 1.132, z, 0.112, 0.118, "faL"), ring(0, 1.085, z, 0.11, 0.116, "faL"), ring(0, 1.08, z, 0.1, 0.106, "faL")], { seg: 22, uv: "gacc", e: 3.4 });
     G.loft(1, [ring(0, 1.082, z, 0.106, 0.112, "faL"), ring(0, 1.03, z, 0.1, 0.107, "faL"), ring(0, 0.985, z, 0.086, 0.094, "faL"), ring(0, 0.98, z, 0.045, 0.05, "faL")], { seg: 22, uv: "gmain", e: 3.4 });
+    TRAP_LOGO = [0.1135, 0.885, zc];
+}
+// značka na manžetě lapačky: samostatná destička na kosti ruky (kresba z plátna, stejná pro všechny brankáře)
+let TRAP_LOGO = null;
+function trapLogo(bone) {
+    if (!TRAP_LOGO) return;
+    if (!R.trapLogoM) {
+        const cv = canvas(512, 192), c = cv.getContext("2d"); c.fillStyle = "#15171b"; c.beginPath(); if (c.roundRect) c.roundRect(4, 4, 504, 184, 26); else c.rect(4, 4, 504, 184); c.fill();
+        c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 5; c.stroke(); knapperK(c, 96, 96, 118, "#e0323c");
+        c.save(); c.translate(330, 98); c.transform(1, 0, -0.18, 1, 0, 0); c.font = "92px " + FN; c.textAlign = "center"; c.textBaseline = "middle"; c.scale(Math.min(1, 300 / c.measureText("KNAPPER").width), 1); c.fillStyle = "#f1f3f6"; c.fillText("KNAPPER", 0, 0); c.restore();
+        const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
+        R.trapLogoM = new T.MeshStandardMaterial({ map: tx, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        R.trapLogoG = new T.PlaneGeometry(0.2, 0.075).rotateY(Math.PI / 2).rotateX(Math.PI);      // plocha čelem k +X (dlaň), čte se zleva doprava z pohledu střelce
+    }
+    const m = new T.Mesh(R.trapLogoG, R.trapLogoM); m.position.set(TRAP_LOGO[0] - REST.haL[0], TRAP_LOGO[1] - REST.haL[1], TRAP_LOGO[2] - REST.haL[2]); m.castShadow = false; bone.add(m); return m;
 }
 /* ---------- HOKEJKY A RUKAVICE PODLE FOTEK ----------
    Šest hráčských a tři brankářské hokejky. Každý má svou podle jména, takže ji drží v každém zápase stejnou.
@@ -1962,7 +2012,7 @@ function gloveGeo(G, ha, z, s) {
 function hash(str) { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; }
 function numColor(k, bg) { return k.num || (kitLum(bg) < 0.45 ? "#ffffff" : kitLum(k.yoke) < 0.5 && k.yoke !== bg ? k.yoke : kitLum(k.trim) < 0.5 ? k.trim : "#111827"); }
 const SKINS = ["#eec39d", "#e3b088", "#f2cfb0", "#d9a27a", "#e8bb95"];
-function look(p) { const h = hash((p && p.n) || "x"); return { skin: SKINS[h % 5], hair: ["#2b1d14", "#4a3020", "#6b4a2a", "#1a1512", "#a07a48", "#3a2a20"][(h >>> 4) % 6], beard: (h >>> 8) % 4, tall: 0.965 + ((h >>> 12) % 9) / 100, hand: (h >>> 17) % 5 < 2 ? -1 : 1, eye: ["#4a6a86", "#5b4028", "#4f6b4a", "#3a2c20"][(h >>> 20) % 4] }; }
+function look(p) { const h = hash((p && p.n) || "x"), L = { skin: SKINS[h % 5], hair: ["#2b1d14", "#4a3020", "#6b4a2a", "#1a1512", "#a07a48", "#3a2a20"][(h >>> 4) % 6], beard: (h >>> 8) % 4, tall: 0.965 + ((h >>> 12) % 9) / 100, hand: (h >>> 17) % 5 < 2 ? -1 : 1, eye: ["#4a6a86", "#5b4028", "#4f6b4a", "#3a2c20"][(h >>> 20) % 4] }; return p && p.lk ? Object.assign(L, p.lk) : L; }
 function fit(c, txt, size, max) { c.font = size + "px " + FN; while (c.measureText(txt).width > max && size > 14) { size -= 2; c.font = size + "px " + FN; } }
 function outlined(c, txt, x, y, fill, line, w) { c.lineJoin = "round"; c.lineWidth = w; c.strokeStyle = line; c.strokeText(txt, x, y); c.fillStyle = fill; c.fillText(txt, x, y); }
 /* ---------- dres z obrazovky DRESY ----------
@@ -1994,7 +2044,7 @@ function kitTexture(kit, kind, p, num, logo, abbr, lk, small) {
     if (kit.coach) { c.fillStyle = "#f1f5f9"; c.beginPath(); c.moveTo(206, 0); c.lineTo(306, 0); c.lineTo(256, 250); c.fill(); c.fillStyle = trim; c.beginPath(); c.moveTo(244, 14); c.lineTo(268, 14); c.lineTo(272, 190); c.lineTo(256, 226); c.lineTo(240, 190); c.fill(); c.strokeStyle = "#0c1119"; c.lineWidth = 5; c.beginPath(); c.moveTo(200, 0); c.lineTo(256, 256); c.lineTo(256, 512); c.moveTo(312, 0); c.lineTo(256, 256); c.stroke(); }
     else if (ref) { c.fillStyle = "#0b0f19"; for (let i = 0; i < 16; i++) c.fillRect(i * 64 + 16, 0, 32, 512); c.fillStyle = "#f4f6fa"; c.fillRect(690, 150, 156, 150); c.fillStyle = "#0b0f19"; fit(c, "R", 130, 120); c.fillText("R", 768, 230); }
     else {
-        if (art) { c.fillStyle = yoke; c.fillRect(0, 0, 1024, 140); [art.front, art.back].forEach((a, i) => c.drawImage(a, 64 * KA, 80 * KA, 122 * KA, 137 * KA, i * 512, 0, 512, 512)); c.fillStyle = trim; c.beginPath(); c.moveTo(160, 0); c.quadraticCurveTo(256, 100, 352, 0); c.fill(); c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 3; c.beginPath(); c.moveTo(176, 0); c.quadraticCurveTo(256, 74, 336, 0); c.stroke(); }
+        if (art) { c.fillStyle = yoke; c.fillRect(0, 0, 1024, 140); [art.front, art.back].forEach((a, i) => c.drawImage(a, 64 * KA, 80 * KA, 122 * KA, 137 * KA, i * 512, 0, 512, 512)); if (NOVY) { c.strokeStyle = trim; c.lineWidth = 12; c.lineJoin = "round"; c.beginPath(); c.moveTo(204, 0); c.lineTo(256, 54); c.lineTo(308, 0); c.stroke(); c.lineJoin = "miter"; } else { c.fillStyle = trim; c.beginPath(); c.moveTo(160, 0); c.quadraticCurveTo(256, 100, 352, 0); c.fill(); c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 3; c.beginPath(); c.moveTo(176, 0); c.quadraticCurveTo(256, 74, 336, 0); c.stroke(); } }
         else { c.fillStyle = yoke; c.fillRect(0, 0, 1024, 152); c.fillStyle = trim; c.fillRect(0, 408, 1024, 30); c.fillStyle = yoke; c.fillRect(0, 445, 1024, 19); }
         const nc = numColor(kit, body), ol = nc === trim || trim === body ? (kitLum(nc) > 0.5 ? "#0f172a" : "#ffffff") : trim;
         if (logo) { const q = Math.min(208 / logo.width, 222 / logo.height); c.drawImage(logo, 256 - logo.width * q / 2, 284 - logo.height * q / 2, logo.width * q, logo.height * q); }
@@ -2298,7 +2348,7 @@ function longGeo(H, v) {
     return rawGeo(p, u, k, ix);
 }
 // každý má husté vlasy bez holých míst: souměrná linie nad čelem, dost objemu po stranách i vzadu
-const fullHair = H => ({ ...H, bald: false, top: Math.max(H.top, 0.012), side: Math.max(H.side, 0.0085), line: H.line.map((q, i) => clamp((q + H.line[12 - i]) / 2, 0.5, 0.76 - 0.1 * Math.abs(i / 6 - 1))) });
+const fullHair = H => H.fix ? H : ({ ...H, bald: false, top: Math.max(H.top, 0.012), side: Math.max(H.side, 0.0085), line: H.line.map((q, i) => clamp((q + H.line[12 - i]) / 2, 0.5, 0.76 - 0.1 * Math.abs(i / 6 - 1))) });
 const HAIR0 = lk => ({ col: lk.hair, bald: false, top: 0.014, side: 0.005, len: 0, line: new Array(13).fill(0).map((_, i) => 0.74 - 0.1 * Math.abs(i / 6 - 1)) });
 
 /* ---------- mezipaměť a fronta ---------- */
@@ -2321,16 +2371,18 @@ async function makeFace(p) {
     // Průhlednost se nesmí přednásobit, jinak by pod výřezem očí a úst zmizela barva.
     const t = new T.Texture(await createImageBitmap(rec.tex, { premultiplyAlpha: "none", imageOrientation: "flipY" })); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.aniso || 4; t.needsUpdate = true;
     const flat = canvas(512, 512), fc = flat.getContext("2d"), fb = await createImageBitmap(rec.tex); fc.fillStyle = rec.skin; fc.fillRect(0, 0, 512, 512); fc.drawImage(fb, 0, 0, 512, 512);
+    if (p.hairFix) rec = Object.assign({}, rec, { hair: Object.assign({}, rec.hair, p.hairFix), hairFix: p.hairFix });      // na fotce je čepice: vlasy podle zadání, ne podle fotky
     const dech = () => new Promise(r => setTimeout(r, 20)), q = { v: rec.v, skin: rec.skin, hair: rec.hair, eyes: rec.eyes, tex: t }; await dech(); q.geo = faceGeo(rec.v); await dech(); q.bump = skinBump(flat); await dech(); q.iris = eyeTexture(rec.iris); q.mouth = rec.mouth && mouthGeo(rec.mouth); await dech(); q.fuzz = fuzzLayer(flat, rec.v, rec.skin); await dech(); q.hIn = hairGeo(fullHair(rec.hair), rec.v);
     q.free = () => { [q.geo, q.mouth, q.tex, q.bump, q.iris, q.fuzz && q.fuzz.geo, q.fuzz && q.fuzz.map, q.hIn, q.hLong].forEach(o => o && o.dispose()); }; return q;
 }
 // Fotky se zpracují jedna po druhé, aby hra nezamrzla. Stejný hráč se počítá jen jednou.
 function getFace(p) {
     R.faces = R.faces || new Map(); let q = R.faces.get(p.n); if (q) return q;
-    q = (R.faceQ = (R.faceQ || Promise.resolve()).then(() => new Promise(r => setTimeout(r, 30))).then(() => makeFace(p)).catch(e => { console.warn("[arc3d] obličej", p.n, e); return null; })); const z = q; z.then(f => { z.hot = true; z.f = f; }); R.faces.set(p.n, q); return q;
+    q = new Promise(ok => (R.faceQ = R.faceQ || []).push({ p, ok })); if (!R.faceB) faceJede(); const z = q; z.then(f => { z.hot = true; z.f = f; }); R.faces.set(p.n, q); return q;
 }
+async function faceJede() { R.faceB = true; while (R.faceQ.length) { await new Promise(r => setTimeout(r, 30)); const j = R.faceQ.shift(); j.ok(await makeFace(j.p).catch(e => { console.warn("[arc3d] obličej", j.p.n, e); return null; })); } R.faceB = false; }
 function trimFaces(A) {      // hlavy hráčů, kteří v tomto zápase nejsou, se uvolní z paměti (v IndexedDB zůstanou)
-    if (!R.faces) return; const keep = new Set(); A.T.forEach(t => [t.g, ...t.sk].forEach(s => keep.add(s.p.n)));
+    if (!R.faces) return; const keep = new Set(); A.T.forEach(t => [t.g, ...t.sk].forEach(s => keep.add(s.p.n))); if (R.faceQ) R.faceQ = R.faceQ.filter(j => keep.has(j.p.n) || (R.faces.delete(j.p.n), j.ok(null), false));      // rozdělané chystání z nabídky by zápas jen brzdilo
     R.faces.forEach((q, n) => { if (!keep.has(n)) { R.faces.delete(n); q.then(f => f && f.free()); } });
 }
 
@@ -2374,7 +2426,7 @@ function clothRim(sh) { sh.fragmentShader = sh.fragmentShader.replace("#include 
 function clothMat() { const m = new T.MeshStandardMaterial({ roughness: 0.8, bumpMap: clothBump(), bumpScale: 2.2 }); m.onBeforeCompile = clothRim; return m; }
 function makeFig(o, kit, kind, ti) {
     R.geos = R.geos || {}; const geom = figGeo(kind, look(o.p || { n: "x" }).hand, o.p), g = new T.Group(), bones = BONES.map(n => { const b = new T.Bone(); b.position.fromArray(REST[n]); g.add(b); return b; });
-    const mats = [clothMat(), new T.MeshStandardMaterial({ roughness: 0.34, metalness: 0.06 }), new T.MeshStandardMaterial({ roughness: 0.52, emissive: "#ffffff", emissiveIntensity: 0.17 })];
+    const mats = [clothMat(), new T.MeshStandardMaterial({ roughness: 0.34, metalness: 0.06 }), new T.MeshStandardMaterial({ roughness: NOVY ? 0.46 : 0.52, emissive: NOVY ? "#ffd2b8" : "#ffffff", emissiveIntensity: NOVY ? 0.12 : 0.17 })];
     const mesh = new T.SkinnedMesh(geom, mats); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; g.add(mesh); g.updateMatrixWorld(true); mesh.bind(new T.Skeleton(bones), new T.Matrix4());
     // hlava je samostatná síť na kosti hlavy, protože každý hráč má vlastní tvar
     if (!R.headN) {
@@ -2385,7 +2437,7 @@ function makeFig(o, kit, kind, ti) {
         R.visor = new T.Mesh(visorGeo(), new T.MeshStandardMaterial({ color: "#cfe6ff", transparent: true, opacity: 0.14, roughness: 0.04, metalness: 0, envMap: R.env || (R.env = hallEnv()), envMapIntensity: 0.9, side: T.DoubleSide, depthWrite: false })); R.helms = {};
     }
     if (kind !== "s" && !R.helms[kind]) { const G = new Geo3(); helmetGeo(G, kind); R.helms[kind] = headGeo(G, true); }
-    const hb = bones[BI.hed], hd = new T.Group(), helm = kind === "s" ? new T.Object3D() : new T.Mesh(R.helms[kind], helmMats(kind, kit, ti)); helm.castShadow = helm.receiveShadow = true; hb.add(hd, helm); if (kind === "p") hb.add(R.visor.clone());    R.scene.add(g); const f = { g, mesh, hd, helm, hm: headMats(), parts: {}, mats, bones, kind, kit, ti, ang: null, ph: Math.random(), x: 0, z: 0, vx: 0, vz: 0, B: null, K: null, drop: 0, cel: 0, fall: 0, pit: 0, twist: 0, look: 0, sig: 0, reach: new T.Vector3(0.35, 0.85, -0.45), t: Math.random() * 9 };
+    const hb = bones[BI.hed], hd = new T.Group(), helm = kind === "s" ? new T.Object3D() : new T.Mesh(R.helms[kind], helmMats(kind, kit, ti)); helm.castShadow = helm.receiveShadow = true; hb.add(hd, helm); if (kind === "p") hb.add(R.visor.clone()); if (kind === "g") trapLogo(bones[BI.haL]);    R.scene.add(g); const f = { g, mesh, hd, helm, hm: headMats(), parts: {}, mats, bones, kind, kit, ti, ang: null, ph: Math.random(), x: 0, z: 0, vx: 0, vz: 0, B: null, K: null, drop: 0, cel: 0, fall: 0, pit: 0, twist: 0, look: 0, sig: 0, reach: new T.Vector3(0.35, 0.85, -0.45), t: Math.random() * 9 };
     dress(f, o); return f;
 }
 function dress(f, o) {
@@ -2407,6 +2459,7 @@ function ik(p0, to, l1, l2, pole) {
 function setBone(f, name, p, q, front) {
     const b = f.bones[BI[name]], y = p.clone().sub(q).normalize(), x = front.clone().addScaledVector(y, -front.dot(y)).normalize(), z = x.clone().cross(y);
     b.position.copy(p); b.quaternion.setFromRotationMatrix(R.m4.makeBasis(x, y, z));
+    if (name === "haL") { const l = f.bones[BI.lap]; if (l) { l.position.copy(b.position); l.quaternion.copy(b.quaternion); } }      // prsty lapačky jdou s rukou (zavírá je jen brankář)
 }
 function putBone(f, name, p, q) { const b = f.bones[BI[name]]; b.position.copy(p); b.quaternion.copy(q); }
 const quat = (yaw, pitch, roll) => new T.Quaternion().setFromEuler(new T.Euler(roll || 0, yaw, -pitch, "YZX"));   // pitch > 0 = předklon
@@ -2428,8 +2481,21 @@ function torso(f, hipP, yaw, pitch, twist, roll, lookYaw, lookPitch) {
     putBone(f, "hip", hipP, qh); putBone(f, "spn", ps, qs); putBone(f, "chs", pc, qc); putBone(f, "hed", ph, quat(lookYaw, lookPitch + pitch * 0.25, 0));
     return { qh, sh: s => V(0, 0.16, SH * s).applyQuaternion(qc).add(pc) };
 }
+// jak hluboko je bod v trupu (0 = venku), trup je ovál mezi boky a hrudníkem
+function vTrupu(f, x, y, z) {
+    const a = f.bones[BI.hip].position, c = f.bones[BI.chs].position, t = (y - a.y) / Math.max(0.1, c.y - a.y); if (t < -0.35 || t > 1.4) return 0; const q = f.bones[BI.chs].quaternion; let fx = 1 - 2 * (q.y * q.y + q.z * q.z), fz = 2 * (q.x * q.z - q.w * q.y); const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
+    const dx = x - a.x - (c.x - a.x) * t, dz = z - a.z - (c.z - a.z) * t; return Math.max(0, 1 - Math.hypot((dx * fx + dz * fz) / 0.2, (dz * fx - dx * fz) / 0.25));
+}
+// paže s loktem mimo tělo: když by loket nebo předloktí šly skrz trup, loket se vytočí kolem spojnice rameno - ruka na nejbližší volnou stranu (plynule)
+function loket(f, n, from, to, l1, l2, pole) {
+    const k = ik(from, to, l1, l2, pole); if (f.kind === "g") return k; const P = f.lok || (f.lok = {}), d = k.end.clone().sub(from).normalize(), a = from.clone().addScaledVector(d, k.mid.clone().sub(from).dot(d)), u = k.mid.clone().sub(a), w = d.clone().cross(u), E = k.end;
+    const zle = q => { const c = Math.cos(q), s = Math.sin(q), x = a.x + u.x * c + w.x * s, y = a.y + u.y * c + w.y * s, z = a.z + u.z * c + w.z * s; return vTrupu(f, x, y, z) + vTrupu(f, (x + E.x) / 2, (y + E.y) / 2, (z + E.z) / 2) + 0.5 * vTrupu(f, (from.x + 3 * x) / 4, (from.y + 3 * y) / 4, (from.z + 3 * z) / 4); };
+    let b = 0, m = zle(0); if (m > 0.04) for (let i = 1; i <= 8; i++) for (const s of [1, -1]) { const q = s * i * 0.2, e = zle(q) + i * 0.03; if (e < m) { m = e; b = q; } }
+    const q = P[n] = P[n] === undefined ? b : damp(P[n], b, 12, f.dt || 1); if (Math.abs(q) < 0.01) return k; k.side.multiplyScalar(Math.cos(q)).addScaledVector(d.clone().cross(ik(from, to, l1, l2, pole).side), Math.sin(q)).normalize(); k.mid.copy(a).addScaledVector(k.side, u.length()); return k;
+}
 function arm(f, n, from, to, pole, handQ) {
-    const s = n === "R" ? 1 : -1, fist = handQ ? 0 : L_HD, k = ik(from, to, L_UA, L_FA + fist, pole || V(-0.6, -0.8, 0.7 * s)), fr = k.side.clone().negate();
+    if (f.kind !== "g") { to = to.clone(); bodyOut(f, to, 0.03, to); }
+    const s = n === "R" ? 1 : -1, fist = handQ ? 0 : L_HD, k = loket(f, n, from, to, L_UA, L_FA + fist, pole || V(-0.6, -0.8, 0.7 * s)), fr = k.side.clone().negate();
     setBone(f, "ua" + n, from, k.mid, fr); setBone(f, "fa" + n, k.mid, k.end, fr); const w = k.end.clone().sub(k.mid).normalize().multiplyScalar(L_FA).add(k.mid);
     if (handQ) putBone(f, "ha" + n, w, handQ); else { setBone(f, "ha" + n, w, w.clone().add(w).sub(k.mid), fr); }
 }
@@ -2486,7 +2552,7 @@ function armGrip(f, n, from, G, axis, pole, want, over) {
     }
     let sg = want ? 1 : s; if (over) { const e = s * (0.8 * (d.y * axis.z - d.z * axis.y) + 0.6 * (d.z * axis.x - d.x * axis.z)); if (!f.tsg) f.tsg = e < 0 ? -1 : 1; else if (e * f.tsg < -0.25) f.tsg = -f.tsg; sg = f.tsg; }      // horní ruka drží hůl shora: hřbet rukavice míří dopředu a nahoru
     const hb = f.bones[BI["ha" + n]], was = hb.quaternion.clone(), zly = !isFinite(was.x + was.y + was.z + was.w); setBone(f, "ha" + n, G, d.clone().multiplyScalar(L_HD).add(G), axis.clone().multiplyScalar(sg)); if (!zly) hb.quaternion.copy(was.slerp(hb.quaternion, 1 - Math.exp(-(want ? 12 : 26) * (f.dt || 1))));      // ruka se přetočí plynule, ne skokem
-    d.set(0, -1, 0).applyQuaternion(hb.quaternion); k = ik(from, G.clone().addScaledVector(d, -L_HD), L_UA, L_FA, pole || V(-0.6, -0.8, 0.7 * s)); const fr = k.side.clone().negate(); setBone(f, "ua" + n, from, k.mid, fr); setBone(f, "fa" + n, k.mid, k.end, fr); hb.position.copy(k.end);      // paže podle skutečného natočení dlaně: ta je vždy přesně na holi
+    d.set(0, -1, 0).applyQuaternion(hb.quaternion); k = loket(f, n, from, G.clone().addScaledVector(d, -L_HD), L_UA, L_FA, pole || V(-0.6, -0.8, 0.7 * s)); const fr = k.side.clone().negate(); setBone(f, "ua" + n, from, k.mid, fr); setBone(f, "fa" + n, k.mid, k.end, fr); hb.position.copy(k.end);      // paže podle skutečného natočení dlaně: ta je vždy přesně na holi
 }
 // kam by horní ruka nejradši: před břicho na stranu opačnou k čepeli; přesnou polohu pak dopočítá solveHold
 function handTop(B, mid, h, ph, run) { return V(mid + 0.2 + 0.02 * Math.sin(ph * 6.283) * run, 1.0, (-0.25 + 0.16 * clamp(-B.z * h, 0, 0.55)) * h); }
@@ -2519,7 +2585,51 @@ function solveHold(f, B, K, sHi, sLo, mode) {
 }
 // když paže na hůl o kousek nedosáhne, předsune se rameno (nejvýš o 6 cm)
 function shrug(s, G) { const d = s.distanceTo(G), x = clamp(d - REACH_LO - 0.02, 0, 0.06); return x > 0 ? s.clone().lerp(G, x / d) : s; }
-// střela: horní ruka zůstává před hrudníkem a hůl se kolem ní otáčí (při nápřahu dozadu, po výstřelu dopředu a nahoru). Upraví i polohu čepele B.
+/* ---------- střela podle videa (pohyb přenesený ze snímků skutečného hráče) ----------
+   Klíčové pózy: K = horní ruka (konec hole), B = směr k čepeli, tw = natočení trupu od brány, pit = předklon, dy = boky dolů,
+   poslední sloupec = kopnutí zadní nohy při nápřahu, po výstřelu zvednutá pata zadní nohy. Osa z se násobí stranou hole.
+   Nápřah: hůl jde dozadu a nahoru až nad hlavu, ruce k zadnímu rameni, zadní noha se odlepí a zase dosedne.
+   Výstřel: rychlý švih dolů, ruce před čepelí, potom dlouhé nízké protažení k bráně v hlubokém předklonu. */
+const SHOT_W = [      // nápřah (video 1): w = jak moc je natažená; ruce se sjedou k sobě a zůstanou pod hlavou u zadního ramene
+    [0, 0.22, 0.98, -0.12, 0.95, 0.04, 0.32, 0.3, 0, 0, 0],
+    [0.3, 0.16, 0.97, 0.16, -0.4, 0.38, 1.0, 0.75, -0.02, 0.04, 0.6],
+    [0.6, 0.14, 0.99, 0.2, -0.85, 0.95, 0.72, 1.05, -0.06, 0.07, 1],
+    [0.85, 0.12, 1.02, 0.2, -0.9, 1.65, 0.42, 1.2, -0.08, 0.08, 0.35],
+    [1, 0.11, 1.03, 0.19, -0.85, 1.85, 0.25, 1.25, -0.08, 0.07, 0]];      // horní ruka zůstává před hrudníkem, loket dolů: paže se nekříží
+const SHOT_S = [      // nabitá střela (video 1): c = čas švihu, do 0,62 trvá výstřel ze hry, zbytek dobíhá jen v 3D; poslední sloupec = zvednutá pata
+    [0.05, 0.1, 0.96, 0.22, -0.25, 0.3, 0.95, 0.75, 0.02, 0.06, 0],
+    [0.1, 0.36, 0.84, 0.05, 1.0, 0.05, 0.22, 0.15, 0.15, 0.02, 0.2],
+    [0.26, 0.6, 0.62, -0.15, 1.75, 0.1, -0.3, -0.45, 0.6, 0.05, 1],
+    [0.62, 0.58, 0.65, -0.17, 1.72, 0.14, -0.33, -0.5, 0.62, 0.05, 1],
+    [0.85, 0.3, 0.9, -0.12, 1.1, 0.06, 0.15, 0.1, 0.12, 0.02, 0.2],
+    [1, 0.22, 0.98, -0.12, 0.95, 0.04, 0.32, 0.3, 0, 0, 0]];
+const SHOT_Q = [      // rychlá střela zápěstím (video 2): čepel krátce za tělem, prudký švih, ruce i hůl natažené k bráně, zadní noha daleko vzadu
+    [0, 0.0, 0.98, 0.15, -0.3, 0.06, 0.95, 0.6, 0.05, 0, 0],
+    [0.06, 0.3, 0.95, 0.05, 0.9, 0.05, 0.4, 0.2, 0.15, -0.02, 0.3],
+    [0.2, 0.62, 1.0, -0.05, 1.75, 0.72, -0.2, -0.4, 0.35, -0.05, 1],
+    [0.62, 0.6, 1.02, -0.06, 1.75, 0.8, -0.2, -0.45, 0.35, -0.05, 1],
+    [0.85, 0.3, 0.95, -0.12, 1.1, 0.1, 0.15, 0.1, 0.1, -0.01, 0.2],
+    [1, 0.22, 0.98, -0.12, 0.95, 0.04, 0.32, 0.3, 0, 0, 0]];
+function shotKey(T, u) {      // plynulá křivka přes klíčové pózy (Catmull-Rom), bez zastavení v každé póze
+    let i = 0; while (i < T.length - 2 && u > T[i + 1][0]) i++;
+    const a = T[Math.max(0, i - 1)], b = T[i], c = T[i + 1], d = T[Math.min(T.length - 1, i + 2)], s = clamp((u - b[0]) / (c[0] - b[0] || 1), 0, 1), s2 = s * s, s3 = s2 * s;
+    return b.map((_, k) => k ? 0.5 * (2 * b[k] + (c[k] - a[k]) * s + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * s2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * s3) : u);
+}
+// tog = jak moc jsou ruce u sebe (nápřah), aby spodní ruka nevyjela nad hlavu a ruce se nezkřížily; lg = výpad zadní nohy
+function shotClip(f, st, dt) {
+    let c = -1;
+    if (st.swT > 0) { const n = clamp((0.82 - st.swT / st.swD) / 0.82, 0, 1); if (f.shC === undefined || n * 0.62 < f.shC - 0.15) { const am = st.swA || 1; f.shW0 = Math.max(f.shW || 0, clamp(0.22 * am, 0.12, 0.6)); f.shQ = !(f.shW > 0.3 || am > 1.2); f.shK = clamp((am - 0.4) / 0.6, 0.35, 1); } c = f.shC = n * 0.62; }
+    else if (st.wind > 0) f.shC = undefined;
+    else if (f.shC !== undefined && f.shC < 1) c = f.shC = Math.min(1, f.shC + dt / 0.85);      // dojezd protažení po výstřelu
+    if (c >= 0) {
+        let r; if (f.shQ) { r = shotKey(SHOT_Q, c); const N = SHOT_Q[SHOT_Q.length - 1]; r = r.map((x, i) => i ? N[i] + (x - N[i]) * f.shK : x); }
+        else { const z = shotKey(SHOT_W, f.shW0); z[0] = 0; z[10] = 0; r = shotKey([z, ...SHOT_S], c); }
+        const t0 = f.shQ ? 0 : smooth(f.shW0 / 0.5), e = clamp(r[10], 0, 1);
+        return { r, a: 1 - smooth((c - 0.85) / 0.15), kick: 0, heel: f.shQ ? 0 : e, lg: f.shQ ? e * f.shK * f.shK : 0, tog: t0 * (1 - smooth(c / 0.1)), fast: c < 0.12 ? 46 : 26 };
+    }
+    f.shC = undefined; if (st.wind > 0) { const w = f.shW = st.wind, r = shotKey(SHOT_W, w); return { r, a: 1, kick: clamp(r[10], 0, 1), heel: 0, lg: 0, tog: smooth(w / 0.5), fast: 20 }; }
+    f.shW = 0; return null;
+}// střela: horní ruka zůstává před hrudníkem a hůl se kolem ní otáčí (při nápřahu dozadu, po výstřelu dopředu a nahoru). Upraví i polohu čepele B.
 function swingHand(B, mid, h, phi) {
     const w = clamp(phi, -1, 1.4), K = V(mid + 0.2 - 0.04 * Math.abs(w), 0.93 + 0.1 * Math.max(0, w), (-0.2 + 0.1 * w) * h), x = B.x - K.x, z = B.z - K.z, l = Math.hypot(x, z) || 1, dy = K.y - B.y, r = Math.sqrt(Math.max(0.2, STICK * STICK - dy * dy));
     B.x = K.x + x / l * r; B.z = K.z + z / l * r; return K;
@@ -2530,21 +2640,23 @@ function animate(f, o, A, st, dt) {
     // rychlost z pohybu na obrazovce: funguje stejně v zápase, při oslavě i v záznamu
     f.dt = f.B ? dt : 1; const g = f.g, P = A.puck, sc = g.scale.x, an = f.ang + (f.yaw || 0), ca = Math.cos(an), sa = Math.sin(an), loc = (x, y, z) => { const dx = x - g.position.x, dz = z - g.position.z; return V((dx * ca - dz * sa) / sc, y / sc, (dx * sa + dz * ca) / sc); };
     const lv = loc(g.position.x + f.vx, 0, g.position.z + f.vz), v = Math.hypot(lv.x, lv.z), run = clamp(v / 6, 0, 1), dir = f.dir || (f.dir = V(1, 0, 0)), go = f.go = f.B && f.go !== undefined ? damp(f.go, smooth(v / 0.9), 9, dt) : smooth(v / 0.9); if (v > 0.05) { const e = V(lv.x / v, 0, lv.z / v); if (f.B) damp3(dir, e, 14, dt); else dir.copy(e); }      // zastavení a otočka jdou plynule, jinak cukne celý trup i s rukama
-    const stride = 1.5 + 2.0 * run, amp = 0.15 + 0.19 * run, stance = clamp(2 * amp / stride, 0.2, 0.62); const gt = f.gt || (f.gt = gaitOf(o, f)); f.ph = (f.ph + v * dt / (stride * gt.s)) % 1; f.t += dt;
+    const bw = f.bw = damp(f.bw || 0, f.kind === "p" ? clamp(-dir.x * 1.6 - 0.3, 0, 1) * smooth(go) : 0, 8, dt);      // běh pozadu (backpedal): kratší rychlé krůčky, níž v kolenou, mírný předklon
+    const stride = (1.5 + 2.0 * run) * (1 - 0.38 * bw), amp = (0.15 + 0.19 * run) * (1 - 0.3 * bw), stance = clamp(2 * amp / stride, 0.2, 0.62); const gt = f.gt || (f.gt = gaitOf(o, f)); f.ph = (f.ph + v * dt / (stride * gt.s)) % 1; f.t += dt;
     const cel = f.cel = damp(f.cel, st.cel ? 1 : 0, 9, dt), wk = A.state === "walk", wq = wk && (o.wb || o.wl), ball = wq ? loc((wq.x - ARC.CX) * S, wq.z || 0, (wq.y - ARC.CY) * S) : loc(R.ballPos.x, R.ballPos.y, R.ballPos.z), br = Math.sin(f.t * 2.1), bob = Math.cos(f.ph * Math.PI * 4);
-    const ly = clamp(Math.atan2(-ball.z, ball.x), -1.15, 1.15); f.look = damp(f.look, ball.x > -1.5 || Math.abs(ball.z) > 1 ? ly : 0, 5, dt); f.gaze = ly - f.look; animateHead(f, A, dt);
+    const ly = clamp(Math.atan2(-ball.z, ball.x), -1.15, 1.15); f.look = f.kind === "g" ? damp(f.look, clamp(Math.atan2(-ball.z, Math.max(ball.x, -0.6)), -1.3, 1.3), 11, dt) : damp(f.look, ball.x > -1.5 || Math.abs(ball.z) > 1 ? ly : 0, 5, dt); /* brankář hlavou vždy sleduje míček (i za sebou a v brance), tělo zůstává čelem do hřiště */ f.gaze = ly - f.look; animateHead(f, A, dt);
     if (f.kind === "g") return goalie(f, o, A, st, dt, ball, dir, go, br);
 
     const h = f.kind === "r" ? 1 : f.lk.hand, act = f.kind === "r" ? null : poseOf(f, o, A, h, dt), aw = act ? act.w : 0, one = act && !act.two, mx = (v, k) => act && act[k] !== undefined ? v + (act[k] - v) * aw : v, hop = Math.abs(Math.sin(A.time * 8 + f.t * 0.01)) * 0.1 * Math.max(cel > 0.3 ? cel : 0, act && act.hop ? act.hop * aw : 0), nat = f.nat = f.nat === undefined ? (o.nat ? 1 : 0) : damp(f.nat, o.nat && !act ? 1 : 0, 9, dt), ready = f.kind === "r" ? 0.25 : (1 - cel) * (one ? 1 - 0.85 * aw : 1) * (o.nat ? 0 : 1),      // nat = chůze vzpřímeně s volnými rukama (vyhlášení)
         own = P.owner === o || !!(wk && o.wb && o.wb.own === o) || (A.state === "replay" && R.drb && R.drb.o === o);
+    const SC = f.kind === "p" ? shotClip(f, st, dt) : null, scK = SC ? SC.a * (1 - 0.5 * go) : 0;      // střela podle videa
     // pokrok v otočení trupu a předklonu
     f.spL = st.spr > 0.5 ? 0.35 : Math.max(0, (f.spL || 0) - dt);      // krátké přerušení sprintu nepřehazuje ruce
     const sw = f.spr = damp(f.spr || 0, f.kind === "r" || act || st.swT > 0 || st.wind > 0 || st.trk || st.fall > 0.05 || cel > 0.05 ? 0 : f.spL > 0 && P.owner !== o ? 1 : st.spr || 0, 9, dt);      // sprint: hokejka v jedné ruce před tělem
-    f.low = damp(f.low || 0, f.kind !== "r" && !act && !o.nat && !(st.fall > 0.05) && /^(play|so|faceoff|replay|stop|pause)$/.test(A.state) ? ready : 0, 6, dt);
+    f.low = damp(f.low || 0, f.kind !== "r" && (act ? act.low : /^(play|so|faceoff|replay|stop|pause)$/.test(A.state)) && !o.nat && !(st.fall > 0.05) ? ready : 0, 6, dt);
     const acc = clamp((lv.x - (f.pv || 0)) / Math.max(dt, 0.008) * 0.012, -0.12, 0.16); f.pv = lv.x;
-    f.pit = damp(f.pit, o.nat && !act ? 0.03 + 0.06 * run : mx(0.12 + 0.24 * ready + 0.27 * f.low * (1 - 0.3 * go * run) + (0.16 * run + 0.14 * run * go * ready) * (dir.x < 0 ? -0.3 * dir.x : dir.x) + acc + gt.p * run * go + 0.2 * sw + (st.hit ? 0.35 : 0) - (st.stun ? 0.22 : 0) - 0.16 * cel - (st.fool ? 0.2 : 0), "pit"), 12, dt);
-    const hipP = V(-0.1 * f.pit - 0.02, 0.945 - (0.11 * ready + 0.1 * f.low) * (1 - 0.45 * go) - 0.02 * run + bob * (0.01 + 0.024 * run) * gt.b * go + hop + br * 0.004 - (st.fool ? 0.07 : 0), Math.sin(f.ph * 6.283) * 0.018 * go);
-    if (act && act.hip) hipP.lerp(act.hip, aw); if (act && act.lift) hipP.y += act.lift * aw;
+    f.pit = damp(f.pit, o.nat && !act ? 0.03 + 0.06 * run : mx(0.12 + 0.24 * ready + 0.27 * f.low * (1 - 0.3 * go * run) + (0.16 * run + 0.14 * run * go * ready) * (dir.x < 0 ? -0.3 * dir.x : dir.x) + acc + gt.p * run * go + 0.16 * bw + 0.2 * sw + (st.hit ? 0.35 : 0) - (st.stun ? 0.22 : 0) - 0.16 * cel - (st.fool ? 0.2 : 0), "pit") + (SC ? SC.r[8] * scK : 0), SC ? 16 : 12, dt);
+    const hipP = V(-0.1 * f.pit - 0.02, 0.945 - (0.11 * ready + 0.1 * f.low) * (1 - 0.45 * go) - 0.02 * run - 0.05 * bw + bob * (0.01 + 0.024 * run) * gt.b * go * (1 - 0.5 * bw) + hop + br * 0.004 - (st.fool ? 0.07 : 0), Math.sin(f.ph * 6.283) * 0.018 * go);
+    if (act && act.hip) hipP.lerp(act.hip, aw); if (act && act.lift) hipP.y += act.lift * aw; if (SC) hipP.y += SC.r[9] * scK;
 
     // nohy: stoj v postoji nebo běžecký krok ve směru pohybu
     const wide = 0.115 + (0.065 * ready + 0.045 * f.low) * (1 - run) + (st.fool ? 0.1 : 0), feet = [1, -1].map((s, i) => {
@@ -2554,19 +2666,15 @@ function animate(f, o, A, st, dt) {
     });
     if (act && act.foot) feet.forEach((q, i) => { q.p.lerp(V(act.foot[0], act.foot[1], act.foot[2] * (i ? -1 : 1)), aw); q.t += (act.foot[3] - q.t) * aw; });
 
+    if (SC) { const k = (1 - go) * SC.a, fb = feet[h > 0 ? 0 : 1], ff = feet[h > 0 ? 1 : 0]; fb.p.x -= (0.14 + 0.22 * SC.kick + 0.42 * SC.lg) * k; ff.p.x += (0.12 + 0.1 * SC.lg) * k; fb.p.z += (0.03 + 0.05 * SC.lg) * h * k; fb.p.y += 0.2 * SC.kick * k; fb.t += (0.7 * SC.kick + 0.55 * SC.heel + 0.95 * SC.lg) * k; }      // bokem k bráně, zadní noha kopne a při protažení zvedne patu
     if (act && act.feet) feet.forEach((q, i) => { const a = act.feet[i]; q.p.lerp(V(a[0], a[1], a[2]), aw); q.t += (a[3] - q.t) * aw; q.yaw += (a[4] - q.yaw) * aw; if (a[5]) { q.pole = a[5]; q.pw = aw; } });
 
     // švih: míček odlétá hned na začátku, proto animace začíná úderem a pokračuje protažením
-    let phi = 0, up = 0, fast = 16, tw = 0, reachF = 0;
-    if (st.swT > 0) {
-        const am = clamp(st.swA || 1, 0.4, 1.7), n = clamp((0.82 - st.swT / st.swD) / 0.82, 0, 1); fast = 38;
-        if (n < 0.1) { phi = am * 0.75 * (1 - n / 0.1); up = phi * 0.2; } else if (n < 0.45) { const e = smooth((n - 0.1) / 0.35); phi = -1.15 * Math.min(1.1, am) * e; up = 0.62 * am * e * e; reachF = 0.12 * e; } else { const e = 1 - smooth((n - 0.45) / 0.55); phi = -1.15 * Math.min(1.1, am) * e; up = 0.62 * am * e * e; fast = 26; }
-        tw = -h * phi * 0.55;
-    } else if (st.wind > 0) { const w = smooth(st.wind); phi = 0.5 + 1.55 * w; up = 0.95 * w * w; tw = -h * (0.25 + 0.6 * w); fast = 22; }
-    f.twist = damp(f.twist, tw + (st.swT > 0 || st.wind > 0 ? 0 : ((0.3 * ready + 0.24 * (f.low || 0)) * (1 - sw) - 0.3 * sw) * h * (1 - cel)) + Math.sin(f.ph * 6.283) * 0.16 * gt.t * run * go, st.swT > 0 ? 34 : 14, dt);
-    const roll = clamp(-lv.z * 0.02, -0.12, 0.12) + -0.08 * h * f.low * (phi ? 0.4 : 1) + Math.sin(f.ph * 6.283) * gt.r * run * go, J = torso(f, hipP, Math.sin(f.ph * 6.283) * -0.1 * run * go, f.pit, act && act.tw !== undefined ? f.twist + (act.tw - f.twist) * aw : f.twist, roll + (act && act.roll || 0) * aw, f.look * (1 - 0.6 * cel) * (one && act.nod ? 1 - 0.7 * aw : 1), 0.08 + 0.1 * ready - 0.3 * f.low - 0.35 * cel - 0.2 * run * go + (act && act.nod || 0) * aw + (wk && o.nod || 0));
+    let phi = 0, fast = 16, tw = 0; if (SC) { phi = 1; fast = SC.fast; tw = -h * SC.r[7] * 0.6 * SC.a; }
+    f.twist = damp(f.twist, tw + (st.swT > 0 || st.wind > 0 ? 0 : ((0.3 * ready + 0.24 * (f.low || 0)) * (1 - sw) - 0.3 * sw) * h * (1 - cel)) + Math.sin(f.ph * 6.283) * 0.16 * gt.t * run * go * (1 - 0.6 * bw), SC ? (st.swT > 0 ? 40 : 18) : 14, dt);
+    const roll = clamp(-lv.z * 0.02, -0.12, 0.12) + -0.08 * h * f.low * (phi ? 0.4 : 1) + Math.sin(f.ph * 6.283) * gt.r * run * go, J = torso(f, hipP, Math.sin(f.ph * 6.283) * -0.1 * run * go - (SC ? h * SC.r[7] * 0.4 * SC.a : 0), f.pit, act && act.tw !== undefined ? f.twist + (act.tw - f.twist) * aw : f.twist, roll + (act && act.roll || 0) * aw, f.look * (1 - 0.6 * cel) * (one && act.nod ? 1 - 0.7 * aw : 1), 0.08 + 0.1 * ready - 0.3 * f.low - 0.35 * cel - 0.2 * run * go + (act && act.nod || 0) * aw + (wk && o.nod || 0));
     legs(f, hipP, J.qh, feet, 1, false);
-    if (f.kind === "r") { refArms(f, o, J, run, go, dt); return; } if (f.kind === "s") { suitArms(f, act, aw, J, run, go); return; }
+    if (f.kind === "r") { refArms(f, o, J, run, go, dt); return; } if (f.kind === "s") { suitArms(f, act, aw, J, run, go, o); return; }
 
     // hokejka: B = pata čepele, K = konec násady. S míčkem sleduje čepel míček, jinak leží na podlaze před hráčem.
     let B = V(1.02, 0.035, 0.3 * h), toe = V(0.35, 0, 0.94 * h);
@@ -2575,16 +2683,16 @@ function animate(f, o, A, st, dt) {
         const u = V(0.86, 0, 0.5 * clamp(ball.z * 1.6 + 0.35 * h, -0.8, 0.8)).normalize(), vz = (ball.z - (f.bz === undefined ? ball.z : f.bz)) / dt; f.bz = ball.z; if (Math.abs(vz) > 0.25) f.sdT = Math.sign(vz); f.sd = f.sd === undefined ? -h : f.sd; f.sd += clamp((f.sdT || -h) - f.sd, -15 * dt, 15 * dt);
         const R0 = BR / FIG + 0.008, at = () => V(clamp(ball.x - u.x * 0.15 + u.z * R0 * f.sd, 0.4, 1.4), 0.035 + 0.05 * (1 - Math.min(1, f.sd * f.sd)), clamp(ball.z - u.z * 0.15 - u.x * R0 * f.sd, -0.75, 0.8)); toe = u.clone(); B = at();
         for (let i = 0; i < 2; i++) { K0 = handTop(B, mid, h, f.ph, run * go); u.set(B.x - K0.x, 0, B.z - K0.z).normalize().addScaledVector(toe, 0.35).normalize(); B = at(); } if (st.trk) K0 = null; fast = 18 + 600 * Math.pow(f.stuck, 3); }
-    else if (phi) { const a = phi * h, r = 0.9 + reachF; B = V(0.05 + Math.cos(a) * r, 0.035 + up, 0.12 * h + Math.sin(a) * r); toe = V(0.35 - 0.2 * phi, 0.1 + up * 0.4, 0.94 * h); }
+    else if (SC) { B.lerp(V(SC.r[4], SC.r[5], SC.r[6] * h), SC.a); toe = V(0.35, 0.1 + 0.35 * clamp(B.y, 0, 1), 0.94 * h); }
     else if (go > 0.1) B.add(V((0.1 + 0.03 * bob) * run * go, (0.035 + 0.03 * bob) * run, Math.sin(f.ph * 6.283) * 0.07 * run + 0.05 * h * run * go));
-    const sh0 = J.sh(-h); let K = phi ? swingHand(B, mid, h, phi) : K0 || handTop(B, mid, h, f.ph, run * go); if (!own) { f.bz = undefined; f.sd = undefined; }
+    const sh0 = J.sh(-h); let K = SC ? handTop(B, mid, h, f.ph, run * go).lerp(V(SC.r[1], SC.r[2], SC.r[3] * h), SC.a) : K0 || handTop(B, mid, h, f.ph, run * go); if (!own) { f.bz = undefined; f.sd = undefined; }
     
     if (!own && !phi && P.passTo === o && !P.owner && Math.hypot(ball.x, ball.z) < 3.4 && ball.x > 0) { B = V(0.98, 0.035, clamp(ball.z * 0.9, -0.55, 0.55)); toe = V(0.5, 0, 0.86 * h); fast = 22; K = handTop(B, mid, h, f.ph, run * go); }      // čepel jde naproti přihrávce
     const oh = sw > 0.01 ? V(sh0.x + 0.36, sh0.y - 0.36 + 0.02 * bob, sh0.z * 0.75) : null;      // ruka, která při sprintu drží hůl sama
     if (oh) { const E = own ? V(ball.x - 0.13, 0.04, ball.z - 0.06 * h) : V(1.6, 0.13 + 0.03 * bob, 0.16 * h), dx = E.x - oh.x, dz = E.z - oh.z, l = Math.hypot(dx, dz) || 1, G = STICK - 0.06; oh.y = clamp(E.y + Math.sqrt(Math.max(0.1, G * G - l * l)), sh0.y - 0.5, sh0.y - 0.2); const r = Math.sqrt(Math.max(0.1, G * G - (oh.y - E.y) * (oh.y - E.y))); if (own && l < r) { oh.x = E.x - dx / l * r; oh.z = E.z - dz / l * r; } else { E.x = oh.x + dx / l * r; E.z = oh.z + dz / l * r; } B.lerp(E, sw);      // dlaň je vždy na horním konci hole
     K.lerp(oh, sw); fast = Math.max(fast, 45); }
     if (cel > 0.01) { const pu = Math.sin(A.time * 13 + f.ti * 2 + f.t * 0.1) * 0.06, hand = V(0.12, 1.86 + pu, 0.34 * h), ax = V(0.12, 0.94, 0.32 * h).normalize(), c2 = smooth(cel); B.lerp(hand.clone().addScaledVector(ax, 0.85), c2); K.lerp(hand.clone().addScaledVector(ax, -0.45), c2); }
-    if (one) { const d = act.ax.normalize(), e = act.end || 0.45; B.lerp(act.hand.clone().addScaledVector(d, STICK - e), aw); K.lerp(act.hand.clone().addScaledVector(d, -e), aw); fast = Math.max(fast, 30); } else if (act && act.bar) { const d = V(0.05, 0, -h).normalize(); B.lerp(act.bar.clone().addScaledVector(d, -0.72), aw); K.lerp(act.bar.clone().addScaledVector(d, 0.58), aw); toe.lerp(V(1, 0, 0), aw); } else if (act) K.y -= 0.12 * aw;
+    if (one) { const d = act.ax.normalize(), e = act.end || 0.45; B.lerp(act.hand.clone().addScaledVector(d, STICK - e), aw); K.lerp(act.hand.clone().addScaledVector(d, -e), aw); fast = Math.max(fast, 30); } else if (act && act.bar) { const d = V(0.05, act.dg || 0, -h).normalize(); B.lerp(act.bar.clone().addScaledVector(d, -0.72), aw); K.lerp(act.bar.clone().addScaledVector(d, 0.58), aw); toe.lerp(V(1, 0, 0), aw); } else if (act) { if (!act.low) K.y -= 0.12 * aw; if (act.bl) B.addScaledVector(act.bl, aw); }
     if (st.fall > 0.05) { B.lerp(V(0.5, 1.1, 0.75 * h), st.fall); K.lerp(V(0.2, 1.3, 0.3 * h), st.fall); }
     if (f.Kh && !isFinite(f.Kh.x + f.Kh.y + f.Kh.z)) f.Kh = null; if (!isFinite(f.grip)) f.grip = undefined; if (!isFinite(f.lie)) f.lie = undefined;
     if (!f.B || !isFinite(f.B.x + f.B.y + f.B.z + f.K.x + f.K.y + f.K.z)) { f.B = B.clone(); f.K = K.clone(); } damp3(f.B, B, fast, dt); damp3(f.K, K, fast, dt);
@@ -2592,19 +2700,20 @@ function animate(f, o, A, st, dt) {
     const Bs = f.B.clone(), Ks = f.K.clone(); if (two > 0.01) { const b = Bs.clone(), k = Ks.clone(); const md = phi ? 2 : own ? 0 : 1; solveHold(f, b, k, sh0, shL, md); if (!f.Kh || two < 0.05) f.Kh = k.clone(); damp3(f.Kh, k, md === 2 ? 34 : 13, dt); bodyOut(f, f.Kh, 0.085, f.Kh); if (md === 2) { k.copy(f.Kh); b.sub(k).setLength(STICK).add(k); } else k.copy(f.Kh).sub(b).setLength(STICK).add(b); Bs.lerp(b, two); Ks.lerp(k, two); }
     const ax = Ks.sub(Bs).normalize(), butt = Bs.clone().addScaledVector(ax, STICK); holdStick(f, butt, Bs, toe);
     const gMax = (GRIP + GTOP) / STICK; let t = gMax; while (t > 0.24 && butt.clone().addScaledVector(ax, -t * STICK).distanceTo(shL) > REACH_LO + 0.06) t -= 0.005;
-    f.grip = damp(f.grip === undefined ? t : f.grip, one && act.end && aw > 0.3 ? act.end / STICK : cel > 0.3 || (one && aw > 0.3) ? 0.35 : t, 20, dt); const low = butt.clone().addScaledVector(ax, -f.grip * STICK), top = butt.clone().addScaledVector(ax, -GTOP);
+    f.grip = damp(f.grip === undefined ? t : f.grip, one && act.end && aw > 0.3 ? act.end / STICK : cel > 0.3 || (one && aw > 0.3) ? 0.35 : SC ? t + ((GTOP + 0.24) / STICK - t) * SC.tog : t, SC && SC.tog > 0.05 ? 30 : 20, dt); const low = butt.clone().addScaledVector(ax, -f.grip * STICK), top = butt.clone().addScaledVector(ax, -GTOP);
     if (act && act.bar) { low.lerp(butt.clone().addScaledVector(ax, -0.58 - act.gap), aw); top.lerp(butt.clone().addScaledVector(ax, -0.58 + act.gap), aw); }
     if (cel > 0.01) top.lerp(V(0.14, 1.84 + Math.sin(A.time * 15 + f.t * 0.1) * 0.12, -0.36 * h), smooth(cel)); if (st.fall > 0.05) top.lerp(V(0.35, 1.2, -0.6 * h), st.fall);
     if (one) top.lerp(act.at ? f.bones[BI.hed].position.clone().add(act.at) : act.free || V(0.1 + 0.26 * Math.sin(f.ph * 6.283) * go, 0.98, -0.3 * h), aw);
     if (oh) top.lerp(oh, sw);
     if (nat > 0.02) { const q = Math.sin(f.ph * 6.283) * go, ru = s => J.sh(s).add(V(0.07 + s * q * 0.2, -0.5 + 0.05 * Math.abs(q), 0.05 * s)); low.lerp(ru(h), nat); top.lerp(ru(-h), nat); }
+    bodyOut(f, low, 0.04, low); bodyOut(f, top, 0.04, top);      // ani při přechodu mezi pohyby nejde ruka skrz tělo
     const sxa = ax.clone().negate(); if (nat > 0.02) arm(f, lo, shL, low); else if (sw > 0.02) { const c = -h * Math.cos(f.ph * 6.283) * go; low.lerp(V(shL.x + 0.05 + 0.3 * c, shL.y - 0.34 + 0.12 * c * c, shL.z + (0.075 - 0.04 * c) * h), sw); arm(f, lo, shL, low, V(-0.85, -0.5, 0.3 * h)); } else armGrip(f, lo, act && act.bar ? shL : shrug(shL, low), low, sxa, undefined, act && act.bar ? null : V(0.3, 0.15, -0.9 * h)); if (cel > 0.01 || st.fall > 0.05 || nat > 0.02 || (one && aw > 0.01)) arm(f, hi, sh0, top, act && act.at ? V(0.35, -0.7, -0.9 * h) : undefined); else if (act && act.bar) armGrip(f, hi, sh0, top, sxa, V(-0.25, -0.5, -0.85 * h)); else armGrip(f, hi, sh0, top, sxa, V(-0.6, -0.35, -0.75 * h), V(0.08, -0.92, 0.12 * h), true);
 }
 // oblek (galavečer): volné ruce podél těla, póza je posune (potlesk, držení ceny, mávání)
-function suitArms(f, act, aw, J, run, go) {
+function suitArms(f, act, aw, J, run, go, o) {
     const ra = s => J.sh(s).lerp(J.sh(-s), 0.085), q = Math.sin(f.ph * 6.283) * go, t = s => ra(s).add(V(0.05 + s * q * 0.2, -0.53 + 0.05 * Math.abs(q), 0.035 * s)), r = t(1), l = t(-1);
     if (act && act.hand) r.lerp(act.hand, aw); if (act && act.at) l.lerp(f.bones[BI.hed].position.clone().add(act.at), aw); else if (act && act.free) l.lerp(act.free, aw);
-    arm(f, "R", ra(1), r); arm(f, "L", ra(-1), l);
+    if (o && o.mic) r.copy(o.mic); if (o && o.mil) l.copy(o.mil); arm(f, "R", ra(1), r); arm(f, "L", ra(-1), l);      // mic/mil = cíl pravé/levé ruky (mikrofon, kamera, mávání)
 }
 function refArms(f, o, J, run, go, dt) {
     const sg = o.sig && o.sigT < 2.4 ? o.sig : null, sw = Math.sin(f.ph * 6.283) * go; f.sig = damp(f.sig, sg ? 1 : 0, 10, dt);
@@ -2641,40 +2750,46 @@ function goalie(f, o, A, st, dt, ball, dir, go, br) {
     const at = Math.hypot(P.x - gx, dy), hug = live && !hold && !shot && at < 230 && (rel < 60 ? Math.abs(dy) > ARC.GH + 5 && rel < 14 + (Math.abs(dy) - ARC.GH) * 0.62 : false), behind = live && !hold && rel < -4 && at < 230 && Math.abs(dy) <= ARC.GH + 5;
     if (hug) f.ps = Math.sign(dy) * d; f.post = damp(f.post || 0, hug ? f.ps : behind ? (f.ps || 1) * 0.9 : 0, shot ? 16 : 7.5, dt); const H = smooth(Math.abs(f.post) * 1.08), hs = f.post < 0 ? -1 : 1;
 
-    const down = ga === "down" ? 1 : (f.hold > 0 || (hold && o.hold > 1.2)) && cel < 0.3 && cup < 0.3 && ga !== "show" ? (hiS && Math.abs(zt) > 0.35 ? 0.62 : 1) : 0; f.drop = damp(f.drop, down, f.hold > 0 ? 17 : 7, dt);
-    const D = f.drop * (1 - 0.75 * H), lz = (f.vz || 0) * d; f.lz = damp(f.lz || 0, lz, 14, dt);
+    const thr = live && !hold && P.owner && P.owner.ti !== o.ti && rel > 0 && rel < 140 && Math.abs(dy) < ARC.GH + 40 && cel < 0.3 && cup < 0.3 ? 0.9 : 0;      // rozklek: útočník s míčkem těsně před brankou
+    const down = Math.max(thr, ga === "down" ? 1 : (f.hold > 0 || (hold && o.hold > 1.2)) && cel < 0.3 && cup < 0.3 && ga !== "show" ? (hiS && Math.abs(zt) > 0.35 ? 0.62 : 1) : 0); f.drop = damp(f.drop, down, f.hold > 0 ? 17 : 7, dt);
+    const D = f.drop * (1 - 0.75 * H), lz = (f.vz || 0) * d; f.rc = damp(f.rc || 0, down < 0.5 && f.drop > 0.1 && f.drop < 0.92 ? 1 : 0, 16, dt); const rc = f.rc * smooth(D * 1.8), rs = ball.z < 0 ? -1 : 1; /* vstávání z motýlka (video): nejdřív se postaví jedna noha na straně míčku */ f.lz = damp(f.lz || 0, lz, 14, dt);
     // skluz: při střele k tyči, nebo když brankář na kolenou rychle přejíždí; odraz v postoji, když ho hra rychle posouvá
     const want = react && Math.abs(zt) > 0.24 ? clamp(zt / 0.62, -1, 1) : D > 0.4 ? clamp(f.lz / 4, -1, 1) * 0.8 : 0; f.sl = damp(f.sl || 0, want * (1 - H), Math.abs(want) > 0.05 ? 15 : 6, dt); const sl = f.sl * smooth(f.drop * 1.3), as = Math.abs(sl), ls = sl < 0 ? -1 : 1, push = clamp(f.lz / 3.4, -1, 1) * (1 - D) * (1 - H) * (1 - cel) * clamp(near * 2, 0, 1), ap = Math.abs(push), pd = push < 0 ? -1 : 1;
     if (as > 0.55 && Math.abs(f.lz) > 0.8 && (f.dust = (f.dust || 0) + dt * 40) > 1) { f.dust = 0; fxAdd(1, f.g.position.x + d * 0.1, 0.06, f.g.position.z - ls * d * 0.5, (Math.random() - 0.5) * 0.4, 0.3, -ls * d * 0.9, 0.1, "#dbe6f5", 0.4, { grow: 0.5, a: 0.2, dr: 2 }); }
 
-    const crouch = (0.5 + 0.5 * near) * Y.cr * (1 - cel) * (1 - 0.85 * Math.max(f.show, f.calm, cup)), hipP = V(-0.06 * crouch, 0.94 - 0.21 * crouch + br * 0.005, 0); hipP.y += (0.47 - hipP.y) * D; hipP.y += cel * Math.abs(Math.sin(A.time * 7)) * 0.06;
+    const crouch = (0.5 + 0.5 * near) * Y.cr * (1 - cel) * (1 - 0.85 * Math.max(f.show, f.calm, cup)), hipP = V(-0.08 * crouch, 0.94 - 0.29 * crouch + br * 0.005, 0); /* postoj podle videa: hluboko v kolenou, záda v předklonu */ hipP.y += (0.47 - hipP.y) * D; hipP.y += 0.07 * rc; hipP.z += 0.08 * rs * rc; hipP.y += cel * Math.abs(Math.sin(A.time * 7)) * 0.06;
     hipP.y += (0.6 - hipP.y) * H; hipP.z += 0.1 * hs * H + 0.2 * sl + 0.07 * push; hipP.y -= 0.05 * as + 0.04 * ap; hipP.y += 0.05 * Math.max(pk("glove"), pk("block")) * D;
-    f.pit = damp(f.pit, (0.14 + 0.34 * crouch - 0.12 * D - 0.1 * cel + 0.22 * f.sad) * (1 - 0.55 * H) + 0.05 * H - 0.1 * cup, 10, dt);
+    f.pit = damp(f.pit, (0.16 + 0.44 * crouch - 0.16 * D - 0.1 * cel + 0.22 * f.sad) * (1 - 0.55 * H) + 0.05 * H - 0.1 * cup, 10, dt);
     const feet = [1, -1].map((s, i) => {
-        const q = step(f.ph * 2 + i * 0.5, 0.1, 0.5, 0.06), p = V(0.04, 0.09 + q.y * go, (0.19 + 0.15 * crouch) * Y.w * s + q.s * dir.z * go), F = { p, yaw: -0.2 * s * (1 - D) };
+        const q = step(f.ph * 2 + i * 0.5, 0.1, 0.5, 0.06), p = V(0.04, 0.09 + q.y * go, (0.2 + 0.21 * crouch) * Y.w * s + q.s * dir.z * go), F = { p, yaw: -0.26 * s * (1 - D) }, kn = crouch * (1 - D) * (1 - go);
+        if (kn > 0.02) { F.pole = V(1, 0.1, -0.5 * s); F.pw = kn; }      // nohy široko, kolena k sobě (obrácené V)
         if (ap > 0.05 && s !== pd) { p.z += 0.2 * s * ap; p.x -= 0.1 * ap; F.yaw -= 0.35 * s * ap; }      // odraz zadní nohou
         p.lerp(V(-0.12, 0.1, 0.62 * Y.w * s), D); F.roll = f.drop * 1.1 * s;
+        if (rc > 0.02 && s === rs) { p.lerp(V(0.2, 0.09, 0.44 * s), rc); F.roll *= 1 - rc; F.yaw = -0.3 * s * rc; F.pole = V(1, 0.25, 0.1 * s); F.pw = rc; }      // noha nahoře, druhé koleno ještě na zemi
         if (as > 0.02) { const lead = s === ls; p.lerp(lead ? V(0.02, 0.1, (0.72 + 0.22 * as) * s) : V(-0.16, 0.1, 0.78 * s), as); if (!lead) { F.pole = V(1, 0.2, -0.9 * s); F.pw = as; F.roll *= 1 - 0.5 * as; } }      // přední beton po zemi, zadní noha tlačí
         const kk = pk("kick") * (pn && pn.s === s ? 1 : 0); if (kk > 0.01) { p.lerp(V(0.16, 0.15, 0.96 * s), kk); F.yaw -= 0.55 * s * kk; }
         if (H > 0.01) { p.lerp(s === hs ? V(-0.1, 0.1, 0.62 * s) : V(0.12, 0.09, 0.38 * s), H); if (s === hs) { F.pole = V(0.75, -1, -0.5 * s); F.pw = H; F.roll = 1.1 * s * H; } else F.yaw = -0.35 * s * H; }      // beton u tyče leží, druhá noha stojí a tlačí
         return F;
     });
-    const lean = 0.2 * sl + 0.13 * hs * H + 0.12 * push + 0.16 * (pk("block") - pk("glove")), J = torso(f, hipP, 0.24 * hs * H, f.pit, 0.16 * (pk("glove") - pk("block")), lean, f.look, 0.12 + 0.1 * D + 0.45 * f.sad - 0.1 * f.show - 0.2 * cup); legs(f, hipP, J.qh, feet, 1, true);
+    const lean = 0.2 * sl + 0.13 * hs * H + 0.12 * push + 0.16 * (pk("block") - pk("glove")), J = torso(f, hipP, 0.24 * hs * H, f.pit, 0.16 * (pk("glove") - pk("block")), lean, f.look, 0.12 + 0.1 * D + 0.45 * f.sad - 0.1 * f.show - 0.2 * cup + (f.gnod = damp(f.gnod || 0, clamp(0.5 - Math.hypot(ball.x, ball.z) * 0.12 - ball.y * 0.4, 0, 0.42), 9, dt))); legs(f, hipP, J.qh, feet, 1, true);
 
     // lapačka jde za míčkem, když letí na její stranu
-    const c = V(0.36, (0.74 + Y.gl) * (1 - D) + (0.54 + Y.gl * 0.6) * D, -0.45); if (react && zt < 0.08) c.set(0.44, clamp(yt - 0.1, 0.18, 1.12), clamp(zt + 0.02, -0.92, -0.1));
+    const c = V(0.42 + 0.04 * crouch, (0.66 + Y.gl - 0.05 * crouch) * (1 - D) + (0.56 + Y.gl * 0.6) * D, -0.5 - 0.1 * D); /* lapačka otevřená u stehna, v motýlkovi široko do strany */ const lowC = react && yt < 0.36 && Math.abs(zt) < 0.3; /* nízká střela doprostřed: chytá betony, ruce zůstanou široko jako na videu */ if (react && zt < 0.08 && !lowC) c.set(0.44, clamp(yt - 0.1, 0.18, 1.12), clamp(zt + 0.02, -0.92, -0.1));
     else if (f.hold > 0 && ball.z < 0.1 && ball.x < 4 && ball.x > 0) c.set(0.42, clamp(ball.y - 0.12, 0.2, 1.0), clamp(ball.z + 0.06, -0.8, -0.1));
-    if (H > 0.01) c.lerp(hs < 0 ? V(0.16, 0.86, -0.5) : V(0.46, 0.46, -0.12), H); if (hold) c.set(clamp(ball.x, 0.25, 0.6), 0.3 + 0.32 * (1 - D), clamp(ball.z, -0.3, 0.1)); if (f.show > 0.01) c.lerp(V(0.34, 1.5, -0.5), smooth(f.show)); f.inGlove = hold && f.show > 0.45;
+    if (H > 0.01) c.lerp(hs < 0 ? V(0.16, 0.86, -0.5) : V(0.46, 0.46, -0.12), H); if (hold) c.set(clamp(ball.x, 0.25, 0.6), 0.3 + 0.32 * (1 - D), clamp(ball.z, -0.3, 0.1)); f.tuck = damp(f.tuck || 0, hold && cel < 0.3 && cup < 0.3 && f.show < 0.3 ? 1 : 0, 6, dt); if (f.tuck > 0.01) c.lerp(V(0.27, 1.0 - 0.36 * D, -0.06), smooth(f.tuck));      // chycený míček: lapačka k hrudi
+    if (f.show > 0.01) c.lerp(V(0.34, 1.5, -0.5), smooth(f.show)); f.inGlove = hold && (f.show > 0.45 || f.tuck > 0.55);
     if (pk("glove") > 0.01) c.lerp(V(0.62, pn.y + 0.1 + 0.16 * f.pnT, Math.min(-0.12, pn.z) - 0.5 * f.pnT), smooth(pe * 1.2));      // vyražení lapačkou: ruka vystřelí proti míčku a švihne ven
     if (cel > 0.01) c.lerp(V(0.12, 1.75 + Math.sin(A.time * 12) * 0.08, -0.45), smooth(cel)); if (cup > 0.01) c.lerp(ga === "clap" ? V(0.4, 1.2, -0.1 - 0.1 * Math.abs(Math.sin(A.time * 8 + f.t * 0.02))) : V(0.14, 1.72, -0.2), cup); damp3(f.reach, c, pn || f.hold > 0 ? 26 : 10, dt);
     // vyrážečka a hokejka
-    let r = V(0.34, (0.72 + Y.bl) * (1 - D) + (0.56 + Y.bl * 0.5) * D, 0.45), B = V(0.6, 0.045, 0.02); if (react && zt > 0.08) r.set(0.42, clamp(yt - 0.02, 0.5, 1.1), clamp(zt, 0.28, 0.85)); else if (f.hold > 0 && ball.z > 0.1 && ball.x < 4 && ball.x > 0) r.z = clamp(ball.z, 0.3, 0.72);
+    let r = V(0.4 + 0.04 * crouch, (0.64 + Y.bl - 0.05 * crouch) * (1 - D) + (0.54 + Y.bl * 0.5) * D, 0.44 + 0.08 * D), B = V(0.68, 0.045, 0.02); /* vyrážečka u stehna, čepel na zemi před mezerou mezi betony */ if (react && zt > 0.08 && !lowC) r.set(0.42, clamp(yt - 0.02, 0.5, 1.1), clamp(zt, 0.28, 0.85)); else if (f.hold > 0 && ball.z > 0.1 && ball.x < 4 && ball.x > 0) r.z = clamp(ball.z, 0.3, 0.72);
     if (as > 0.05) B.z += 0.22 * sl; if (H > 0.01) { r.lerp(hs > 0 ? V(0.2, 0.84, 0.5) : V(0.42, 0.66, 0.3), H); B.lerp(V(0.5, 0.045, 0.16 * hs), H); }
     const bk = pk("block"); if (bk > 0.01) { r.lerp(V(0.64, Math.max(0.42, pn.y), Math.max(0.16, pn.z) + 0.6 * f.pnT), smooth(bk * 1.2)); B.lerp(V(0.78, 0.2 + 0.3 * pn.y, -0.15), bk); }
+    if (f.tuck > 0.01) r.lerp(V(0.36, 0.98 - 0.36 * D, 0.06), smooth(f.tuck) * 0.8);      // vyrážečka přikryje lapačku s míčkem
     if (cel > 0.01) { r.lerp(V(0.12, 1.72, 0.46), smooth(cel)); B.lerp(V(0.3, 2.3, 0.75), smooth(cel)); } if (cup > 0.01) { r.lerp(ga === "clap" ? V(0.4, 1.16, 0.12 + 0.1 * Math.abs(Math.sin(A.time * 8 + f.t * 0.02))) : V(0.16, 1.7, 0.3), cup); B.lerp(V(0.22, 0.5, 0.75), cup); }
     if (!f.B) { f.B = B.clone(); f.K = r.clone(); } damp3(f.B, B, bk > 0.1 ? 22 : 14, dt); damp3(f.K, r, pn || react ? 24 : 16, dt); f.bkq = damp(f.bkq || 0, bk, 20, dt); f.glq = damp(f.glq || 0, pk("glove"), 20, dt);
     const grip = f.K.clone().add(V(0.02, -0.06, 0)), ax = grip.clone().sub(f.B).normalize(), butt = f.B.clone().addScaledVector(ax, STICK); holdStick(f, butt, f.B, V(0.12, 0, -1)); f.bones[BI.stk].scale.setScalar(1);
     arm(f, "R", J.sh(1), f.K, V(-0.5, -0.7, 0.8), quat(-0.5 * f.bkq, -0.1 - 0.35 * f.bkq, 0.3 * f.bkq)); arm(f, "L", J.sh(-1), f.reach, V(-0.5, -0.7, -0.8), quat(0.12 + 0.4 * f.glq, -0.08 + (f.palm = damp(f.palm || 0, hold ? D : 0, 10, dt)) * 1.35, 2.55 + 0.5 * f.palm - 0.5 * f.glq));
+    f.gc = damp(f.gc || 0, hold || (pn && pn.k === "catch") ? 1 : 0.3 * pk("glove"), hold || pn ? 24 : 8, dt); trapClose(f, f.gc);      // chycený míček: lapačka se zaklapne
     f.hug = H; f.hugS = hs;
 }
 // při krytí tyčky stojí postava opřená o tyč; je to jen obraz, hra dál počítá s původní polohou
@@ -2746,6 +2861,9 @@ const ACTS = {
     sad: () => ({ two: 1, pit: 0.5, nod: 0.42 }),
     lift: (t, h) => { const p = 0.03 * Math.sin(t * 7); return { hop: 0.35, pit: -0.08, nod: -0.25, hand: V(0.16, 1.95 + p, 0.17 * h), ax: V(0.1, -1, 0), free: V(0.16, 1.95 + p, -0.17 * h) }; },
     hold: (t, h) => ({ pit: 0.0, nod: 0.02, hand: V(0.36, 1.12, 0.16 * h), ax: V(0.1, -1, 0), free: V(0.36, 1.12, -0.16 * h) }),
+    foto: (t, h) => ({ pit: 0.0, nod: -0.04, hand: V(0.3, 1.02, 0.3 * h), ax: V(0.1, -1, 0), free: V(0.3, 1.02, -0.3 * h) }),      // drží pohár za ucha u pasu, aby byl vidět obličej
+    medaile: (t, h) => ({ pit: 0.24, nod: -0.2, hand: V(0.34, 1.2, 0.04 * h), ax: V(0.1, -1, 0), free: V(0.34, 1.17, -0.06 * h) }),      // předklon do foťáku, medaili ukazuje před hrudí
+    objim: (t, h) => ({ pit: 0.16, nod: -0.16, hand: V(-0.02, 1.4, 0.5 * h), ax: V(0.1, -1, 0), free: V(-0.02, 1.4, -0.5 * h) }),      // uprostřed, rukama objímá oba spoluhráče kolem ramen
     clap: (t, h) => { const p = 0.05 + 0.08 * Math.abs(Math.sin(t * 9)); return { pit: 0.04, hand: V(0.34, 1.26, p * h), ax: V(0.1, -1, 0), free: V(0.34, 1.26, -p * h) }; },
     arms: (t, h) => ({ pit: 0.0, hand: V(0.03, 1.4, 0.52 * h), ax: V(0.1, -1, 0), free: V(0.03, 1.4, -0.52 * h) }),
     kneel: (t, h) => ({ hip: V(-0.02, 0.53, 0), foot: [-0.37, 0.09, 0.14, 1.35], pit: 0.02, hand: V(0.3, 0.62, 0.15 * h), ax: V(0.1, -1, 0), free: V(0.3, 0.62, -0.15 * h) }),
@@ -2755,6 +2873,13 @@ const ACTS = {
 ACTS.lean = t => ({ two: 1, tw: 0, pit: 0.92 + 0.02 * Math.sin(t * 1.7), nod: -0.2, hip: V(-0.27, 0.8, 0.012 * Math.sin(t * 0.8)), feet: [[0, 0.09, 0.29, 0, -0.28], [0, 0.09, -0.29, 0, 0.28]], bar: V(0.21, 0.63, 0), gap: 0.26 });
 const groin = s => t => { const w = Math.sin(t * 1.5), a = [0.06, 0.12, 0.9 * s, -1.2, -1.35 * s, V(0.3, 1, 0)], b = [-0.1, 0.09, -0.2 * s, 1.35, 0, V(1, -0.2, -0.5 * s)]; return { two: 1, tw: 0.1 * s, pit: 0.9 + 0.07 * w, nod: -0.15, hip: V(-0.08, 0.28 - 0.015 * w, -0.03 * s), feet: s > 0 ? [a, b] : [b, a], bar: V(0.43, 0.045, -0.05 * s), gap: 0.2 }; };
 ACTS.groinR = groin(1); ACTS.groinL = groin(-1);
+// výběr hráčů v nabídce: pět různých postojů, každý se lehce pohupuje a jednou za čas něco udělá (puls = plynulý náběh a návrat jednou za per sekund)
+const puls = (t, per, od, d) => { const u = ((t % per + per) % per - od) / d; return u > 0 && u < 1 ? smooth(Math.min(u, 1 - u) * 4) : 0; }, kolib = (t, y) => V(-0.03, y, 0.028 * Math.sin(t * 0.55));
+ACTS.post0 = (t, h) => { const a = ACTS.opre(t, h), k = 0.07 * puls(t, 9, 5, 1.6) * Math.abs(Math.sin(t * 7)); a.hand.y += k; a.hip = kolib(t, 0.93); a.roll = 0.02 * Math.sin(t * 0.55); return a; };      // opřený o hůl vedle sebe, občas s ní poklepe
+ACTS.post1 = (t, h) => { const y = 1.13, l = STICK - 0.06, k = puls(t, 12, 6, 2.4); return { pit: 0.04, end: 0.06, hip: kolib(t, 0.93), hand: V(0.32, y, 0.05 * h), ax: V(1, 0, 0.12 * h).setLength(Math.sqrt(l * l - (y - 0.035) * (y - 0.035))).setY(0.035 - y), free: V(0.33, 1.13, -0.07 * h).lerp(V(0.2, 1.66 + 0.015 * Math.sin(t * 9), -0.13 * h), k), nod: 0.12 * k }; };      // obě ruce na konci hole před sebou, občas si srovná helmu
+ACTS.post2 = (t, h) => { const k = puls(t, 11, 4, 2.6); return { pit: -0.01, end: 0.3, hip: kolib(t, 0.93), roll: 0.02 * Math.sin(t * 0.55), hand: V(0.27, 1.16 + 0.015 * Math.sin(t * 1.3), 0.25 * h), ax: V(-0.29, 0.42, 0.01 * h), free: V(0.09, 0.96, -0.29 * h).lerp(V(0.2, 1.62, (-0.46 + 0.07 * Math.sin(t * 8)) * h), k) }; };      // hůl na rameni, občas zamává
+ACTS.post3 = (t, h) => { const k = puls(t, 10, 5, 3); return { two: 1, pit: 0.05, tw: 0.3 * k * Math.sin(t * 2.4), hip: kolib(t, 0.92), bar: V(0.36, 0.92 + 0.16 * k, 0.02 * h), dg: 0.62 - 0.3 * k, gap: 0.24 }; };      // hůl šikmo před tělem, občas ji zvedne a protáhne se
+ACTS.post4 = (t, h) => { const k = puls(t, 8, 3, 3); return { two: 1, low: 1, roll: 0.03 * Math.sin(t * 0.55), bl: V(0, 0.03 * k * Math.abs(Math.cos(t * 6)), 0.22 * k * Math.sin(t * 6)) }; };      // v postoji s čepelí na zemi, občas zakvedlá
 const ACT_ANY = /^(goal|stop|walk|end|cup|tv)$/;
 function actOf(o, A) { const a = o.act; if (!a) return null; if (a.k !== "sit" && !a.on && !ACT_ANY.test(A.state) && !(A.state === "play" && a.k === "head" && A.time - a.t0 < 1.1 && Math.hypot(o.vx, o.vy) < 110)) return null; return a; }
 // plynulý přechod do pózy a zpět; vrací pózu s vahou w
@@ -2932,7 +3057,7 @@ function updateShowHud(A) {
     const wt = W && W.t > 0.9 && W.t < ARC_WALK_T - 0.9 ? (W.t < 4.9 ? W.first : 1 - W.first) : -1;
     if (E.wk !== wt) { E.wk = wt; E.walk.className = "a3-walk"; if (wt >= 0) { const t = db.teams[A.teams[wt]], col = teamCol(A.colors[wt]), TT = A.T[wt]; E.walk.textContent = ""; const hd = mk("div", "hd"), im = mk("img"); im.alt = ""; im.onerror = () => im.remove(); im.src = t.logo || ""; const tt = mk("div", "", A.teams[wt]); tt.prepend(mk("small", "", wt === A.homeTi ? "DOMÁCÍ · SESTAVA" : "HOSTÉ · SESTAVA")); hd.append(im, tt); hd.style.borderColor = col; E.walk.append(hd);
         [TT.g, ...TT.sk.slice().sort((a, b) => b.idx - a.idx)].forEach((s, i) => { const r = mk("div", "rw"); r.append(mk("b", "", figNum(s)), mk("span", "", s.p.n), mk("i", "", s.goalie ? "BRA" : s.role === "D" ? "OBR" : "ÚTO"), mk("u", "", Math.round(s.ovr))); r.style.animationDelay = 0.25 + i * 0.09 + "s"; E.walk.append(r); }); void E.walk.offsetWidth; E.walk.classList.add("on"); } }
-    const sk = cine ? (A.touchOn || matchMedia("(pointer: coarse)").matches ? "Klepnutím přeskočíš" : "A / Enter = přeskočit") : ""; if (E.skV !== sk) { E.skV = sk; E.skip.textContent = sk; }
+    const sk = cine && !(A.rp && A.rp.zz) ? (A.touchOn || matchMedia("(pointer: coarse)").matches ? "Klepnutím přeskočíš" : "A / Enter = přeskočit") : ""; if (E.skV !== sk) { E.skV = sk; E.skip.textContent = sk; }
     // velké GÓL!
     const gk = C && C.t < 3 ? C : null; if (E.gk !== gk) { E.gk = gk; E.goal.className = "a3-goal"; if (gk) { E.goal.textContent = ""; const b = mk("b", "", "GÓL!"), col = A.colors[gk.ti]; b.style.webkitTextStroke = "0"; b.style.color = kitLum(teamCol(col)) < 0.22 ? "#fff" : teamCol(col); E.goal.append(b, mk("span", "", gk.sc.p.n + "  #" + figNum(gk.sc)), mk("small", "", A.score[0] + " : " + A.score[1] + (A.rp && A.rp.tm ? "  ·  " + A.rp.tm : ""))); void E.goal.offsetWidth; E.goal.classList.add("on"); } }
     // zákrok
@@ -2978,24 +3103,54 @@ window.arc3dTakeBench = function (ti) {
     return out.length ? out : arcSubRows(ti).bench.filter(p => p.p !== "G").sort((a, b) => b.ovr - a.ovr).slice(0, [2, 4, 5][R.q]).map(p => ({ p, ti, idx: 9, x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 1 }));
 };
 function updateCup(A, dt) {
-    const C = A.state === "cup" ? A.cup : null; if (!R.cup) { if (!C) return; buildCup(); } if (C) R.cup = R.cups[C.lg === 2 ? 1 : 0]; R.cups.forEach(q => { q.visible = !!C && q === R.cup; }); R.cupT.visible = !!C && C.ph < 4; R.ball.visible = !C; if (!C) { R.cupK = null; return; }
+    const C = A.state === "cup" ? A.cup : null; if (!R.cup) { if (!C) return; buildCup(); } if (C) R.cup = R.cups[C.lg === 2 ? 1 : 0]; R.cups.forEach(q => { q.visible = !!C && q === R.cup; }); if (!C && R.cupW) R.cupW.visible = R.cup2.visible = false; R.cupT.visible = !!C && C.ph < 4; R.ball.visible = !C; if (!C) { R.cupK = null; return; }
     if (R.cupK !== C) { R.cupK = C; const k = A.colors[C.ti], a = teamCol(k), b = [k.trim, k.yoke, k.pants, "#ffffff"].find(q => q && q !== a) || "#ffffff"; [R.cupR, R.cupRe].forEach(q => { q[0].material.color.set(a); q[1].material.color.set(b); }); R.cupB.color.set(a); R.cupS = 0; R.cupP = null; }
     const tb = toWorld(C.x, C.y), g = R.cup, hold = o => { const f = R.figs.get(o); if (!f) return null; f.g.updateMatrixWorld(true); const a = f.bones[BI.haR].getWorldPosition(new T.Vector3()), b = f.bones[BI.haL].getWorldPosition(new T.Vector3()); return { p: a.clone().add(b).multiplyScalar(0.5), a: Math.atan2(-(b.z - a.z), b.x - a.x) }; };
     R.cupT.position.set(tb.x, 0, tb.z); g.rotation.set(0, 0, 0);
     if (!C.who) { g.position.set(tb.x, 0.935, tb.z); g.rotation.y = A.time * 0.5; }
     else {
-        const h = hold(C.who), off = 0.12; if (h) { const to = h.p.clone(); to.y -= off; if (C.from && C.k < 1) { const q = hold(C.from); if (q) { q.p.y -= off; to.lerpVectors(q.p, to, smooth(C.k)); } } if (!R.cupP || C.cut) R.cupP = to.clone(); R.cupP.lerp(to, 1 - Math.exp(-(C.k < 1 ? 60 : 34) * dt)); g.position.copy(R.cupP); g.rotation.y = h.a; }
+        const h = hold(C.who), off = C.ph === 5 ? 0.66 : 0.12;      /* na fotce drží pohár za ucha */ if (h) { const to = h.p.clone(); to.y -= off; if (C.from && C.k < 1) { const q = hold(C.from); if (q) { q.p.y -= off; to.lerpVectors(q.p, to, smooth(C.k)); } } if (!R.cupP || C.cut) R.cupP = to.clone(); R.cupP.lerp(to, 1 - Math.exp(-(C.k < 1 ? 60 : 34) * dt)); g.position.copy(R.cupP); g.rotation.y = h.a; }
         if (C.ph < 4 && Math.random() < dt * 7) fxAdd(0, g.position.x + (Math.random() - 0.5) * 0.3, g.position.y + 0.25 + Math.random() * 0.4, g.position.z + 0.1, 0, 0, 0, 0.1 + Math.random() * 0.12, "#fff3c4", 0.16, { a: 1 });      // záblesky na kovu
     }
     // zlaté konfety: rána při zvednutí a pak déšť od stropu
     const GC = ["#ffd54a", "#f5b301", "#fff0b0", "#e8a100", teamCol(A.colors[C.ti])], r = Math.random, Q = QUAL[R.q].fx;
     if (C.boom && !C.boomed) { C.boomed = 1; [-1, 1].forEach(s => { for (let i = 0; i < 150 * Q; i++) fxAdd(2, tb.x + s * 3.4, 0.5, tb.z - 0.6, -s * (1 + r() * 3.6), 5.5 + r() * 6, (r() - 0.5) * 3, 0.05 + r() * 0.04, GC[i % 5], 4 + r() * 2.5, { g: 5, dr: 1.2, vr: 5 + r() * 9, flut: 1 }); }); }
+    cupFoto(A, C, tb, hold);
     if (C.boom) { R.cupS += dt * 95 * Q; while (R.cupS > 1) { R.cupS--; fxAdd(2, tb.x + (r() - 0.5) * 11, 6.5 + r() * 1.5, tb.z + (r() - 0.5) * 7, (r() - 0.5) * 0.8, -0.5, (r() - 0.5) * 0.8, 0.05 + r() * 0.045, GC[Math.floor(r() * 5)], 6, { g: 5, dr: 1.4, vr: 4 + r() * 8, flut: 1 }); } }
 }
-function cupHud(A) {
+/* ---------- týmová fotka mistrů: černá stěna „MISTR ČESKÉ REPUBLIKY“ se sponzory, velký pohár za finále
+   a před týmem na zemi i pohár za základní část, ale jen když ji mistr vyhrál ---------- */
+var CUP_SPONZORI = [["LIMOŇÁDA KAPKA", "#0b6fb8"], ["BUKOVKA UZENINY", "#b91c1c"], ["GUMOKOL PNEU", "#fb923c"], ["BANKA POD POLŠTÁŘ", "#3b82f6"], ["KLADIVOSTAV", "#facc15"], ["RYCHLOŠNEK KURÝR", "#22c55e"], ["SÁDROVKA & SYN", "#94a3b8"], ["MÍČEK TV", "#e11d48"]];
+function cupSezona() { let y = parseInt(db.seasonYear, 10) || 1; if (y < 1900) { const d = new Date(); y = d.getFullYear() - (d.getMonth() < 6 ? 1 : 0) + y - 1; } return y + "/" + String((y + 1) % 100).padStart(2, "0"); }      // sezóna 1 = letošní ročník, další roky navazují
+function cupStena(C, tn) {      // nízká černá cedule jako na skutečné fotce mistrů: velké MISTR, zlaté linky a jiskry, sponzoři po stranách
+    const W = 2048, H = 400, cv = canvas(W, H), c = cv.getContext("2d"), t = tex(cv), FN = '"Bebas Neue",Oswald,"Arial Narrow",sans-serif', bw = new Image(), lg = new Image();
+    const kresli = () => {
+        c.fillStyle = "#0b0b0e"; c.fillRect(0, 0, W, H); const v = c.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, W * 0.55); v.addColorStop(0, "rgba(40,36,30,.55)"); v.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = v; c.fillRect(0, 0, W, H);
+        const r = rng(77); for (let i = 0; i < 120; i++) { const x = r() * W, y = r() * H, s = r() < 0.12 ? 2 + r() * 2 : 0.7 + r() * 1.2, a = 0.25 + r() * 0.6; c.fillStyle = "rgba(255,214,120," + a.toFixed(2) + ")"; c.beginPath(); c.arc(x, y, s, 0, 6.3); c.fill(); if (s > 2.6) { c.strokeStyle = "rgba(255,226,150," + (a * 0.6).toFixed(2) + ")"; c.lineWidth = 1; c.beginPath(); c.moveTo(x - s * 3, y); c.lineTo(x + s * 3, y); c.moveTo(x, y - s * 3); c.lineTo(x, y + s * 3); c.stroke(); } }
+        const zl = (x, y, w) => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, "rgba(212,160,60,0)"); g.addColorStop(0.5, "#e2b04a"); g.addColorStop(1, "rgba(212,160,60,0)"); c.fillStyle = g; c.fillRect(x, y, w, 4); };
+        const A1 = C.lg === 2 ? "VÍTĚZ" : "MISTR", A2 = C.lg === 2 ? "1. LIGY" : "ČESKÉ REPUBLIKY"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+        if (lg.complete && lg.naturalWidth) { const z = 54 / Math.max(lg.naturalWidth, lg.naturalHeight); c.drawImage(lg, W / 2 - lg.naturalWidth * z / 2, 10, lg.naturalWidth * z, lg.naturalHeight * z); } zl(W / 2 - 400, 36, 320); zl(W / 2 + 80, 36, 320);
+        const mg = c.createLinearGradient(0, 80, 0, 260); mg.addColorStop(0, "#ffffff"); mg.addColorStop(1, "#cfd3da"); c.fillStyle = mg; c.font = "220px " + FN; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 14; c.fillText(A1, W / 2, 262); c.shadowBlur = 0;
+        c.fillStyle = "#f3f4f6"; c.font = "58px " + FN; c.fillText(A2, W / 2, 322); zl(W / 2 - 380, 302, 120); zl(W / 2 + 260, 302, 120); c.fillStyle = "#e2b04a"; c.font = "54px " + FN; c.fillText(cupSezona(), W / 2, 380);
+        const sp = (x, y, q) => { c.textAlign = "left"; c.textBaseline = "middle"; c.font = "38px " + FN; c.fillStyle = q[1]; c.beginPath(); c.roundRect(x, y - 16, 32, 32, 7); c.fill(); c.fillStyle = "#f3f4f6"; c.fillText(q[0], x + 46, y + 2); };
+        [[0, 80], [2, 170], [4, 260]].forEach(([i, y]) => sp(70, y, CUP_SPONZORI[i])); [[1, 130], [3, 220], [6, 310]].forEach(([i, y]) => sp(1560, y, CUP_SPONZORI[i]));
+        if (bw.complete && bw.naturalWidth) [[90, 300], [1820, 22]].forEach(([x, y]) => { c.save(); c.beginPath(); c.roundRect(x, y, 80, 80, 12); c.clip(); c.drawImage(bw, x, y, 80, 80); c.restore(); });
+        c.strokeStyle = "rgba(226,176,74,.35)"; c.lineWidth = 4; c.strokeRect(8, 8, W - 16, H - 16); t.needsUpdate = true;
+    };
+    bw.onload = lg.onload = kresli; bw.src = "loga/bedrwood.webp"; lg.src = db.teams[tn].logo || ""; kresli(); if (document.fonts) document.fonts.ready.then(kresli); return t;
+}function cupFoto(A, C, tb, hold) {
+    if (!R.cupW) { const g = R.cupW = new T.Group(), m = R.cupWm = new T.MeshStandardMaterial({ roughness: 0.7 }), w = new T.Mesh(new T.PlaneGeometry(3.3, 0.645), m), al = new T.MeshStandardMaterial({ color: "#14171c", roughness: 0.5 }); w.position.y = 0.34; w.rotation.x = -0.1; w.castShadow = w.receiveShadow = true; g.add(w); const bk = new T.Mesh(new T.BoxGeometry(3.3, 0.645, 0.02), al); bk.position.set(0, 0.34, -0.012); bk.rotation.x = -0.1; g.add(bk); g.visible = false;      /* cedule stojí na zemi před hráči jako na skutečné fotce */
+        R.med = [0, 1, 2].map(() => { const q = new T.Group(), gd = new T.MeshStandardMaterial({ color: "#e8b83a", metalness: 1, roughness: 0.22, envMap: R.env || (R.env = hallEnv()) }), d = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.008, 28), gd), sk = canvas(8, 64), sq = sk.getContext("2d"); ["#d81e2c", "#ffffff", "#1d4ed8"].forEach((c, i) => { sq.fillStyle = c; sq.fillRect(i * 8 / 3, 0, 8 / 3 + 1, 64); }); d.rotation.x = Math.PI / 2; const rb = new T.Mesh(new T.PlaneGeometry(0.03, 1).translate(0, 0.5, 0), new T.MeshStandardMaterial({ map: tex(sk), side: T.DoubleSide, roughness: 0.8 })); q.add(d, rb); q.rb = rb; q.visible = false; R.scene.add(q); return q; }); R.scene.add(g); R.cup2 = R.cups[1].clone(); R.cup2.visible = false; R.scene.add(R.cup2); }
+    if (R.cupWK !== C) { R.cupWK = C; if (R.cupWm.map) R.cupWm.map.dispose(); R.cupWm.map = cupStena(C, A.teams[C.ti]); R.cupWm.needsUpdate = true; }
+    const zc = !!C.zc && C.lg !== 2, p5 = C.ph === 5; R.cupW.visible = p5; R.cup2.visible = zc && C.ph >= 4; const grp = p5 && C.grp ? C.grp[C.gi] : []; R.med.forEach((q, i) => { q.visible = !!grp[i]; }); if (!R.cup2.visible && !p5) return;
+    const b = toWorld(C.x, C.y + 14); R.cupW.position.set(tb.x, 0, b.z);
+    if (p5) { R.cup.position.set(tb.x + (zc ? -0.82 : 0.78), 0, b.z + 0.34); R.cup.rotation.y = 0.15; R.cup2.position.set(tb.x + 0.88, 0, b.z + 0.3); R.cup2.rotation.y = -0.2; R.cup2.scale.setScalar(1.05);      /* velký pohár za finále, vedle menší za základní část */
+        grp.forEach((o, i) => { const f = R.figs.get(o), q = R.med[i]; if (!f) return; f.g.updateMatrixWorld(true); const hl = f.bones[BI.hed].getWorldPosition(new T.Vector3()), a = f.bones[BI.haR].getWorldPosition(new T.Vector3()), c = f.bones[BI.haL].getWorldPosition(new T.Vector3()), ruka = o.act && o.act.k === "medaile", p = ruka ? a.add(c).multiplyScalar(0.5).add(new T.Vector3(0, 0.02, 0.05)) : hl.clone().add(new T.Vector3(0, -0.36, 0.13)), nk = hl.clone().add(new T.Vector3(0, -0.17, 0.03)); q.position.copy(p); q.rotation.set(0, 0, 0); const d = nk.clone().sub(p), L = d.length(); q.rb.scale.y = L; q.rb.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); });
+    } else { const f = toWorld(C.x, C.y + 24); R.cup2.position.set(f.x, 0, f.z); R.cup2.rotation.y = 0; R.cup2.scale.setScalar(1); }
+}function cupHud(A) {
     const E = R.sh, C = A.state === "cup" ? A.cup : null, k = C ? C.t < 0.6 ? 0 : C.ph < 2 ? 1 : C.ph < 4 ? 2 : 3 : 0; if (E.cp !== k) { E.cp = k; E.cup.className = "a3-cup" + (k ? " on k" + k : ""); E.cup.textContent = ""; if (k) {
         const tn = A.teams[C.ti], col = teamCol(A.colors[C.ti]), im = document.createElement("img"), bx = document.createElement("div"), add = (t, x) => { const e = document.createElement(t); e.textContent = x; bx.append(e); }; im.alt = ""; im.onerror = () => im.remove(); im.src = db.teams[tn].logo || ""; add("small", k === 1 ? "PŘEDÁNÍ POHÁRU" : (C.lg === 2 ? "VÍTĚZ 1. LIGY" : "MISTR EXTRALIGY") + " · SEZÓNA " + db.seasonYear); add("b", k === 1 ? (C.lg === 2 ? "1. LIGA" : "FINÁLE EXTRALIGY") : tn); if (k === 2) add("small", "kapitán " + C.cap.p.n); bx.style.borderColor = col; E.cup.append(im, bx); } }
-    const ph = C && C.ph === 4 ? 1 : 0; if (E.ph !== ph) { E.ph = ph; E.photo.style.display = ph ? "block" : "none"; } if (ph) { const s = C.shot ? Math.max(0, 1 - (C.t - C.shot) * 2.6) : 0; E.photo.style.background = "rgba(255,255,255," + (s * 0.9).toFixed(3) + ")"; }
+    const ph = C && C.ph >= 4 ? 1 : 0; if (E.ph !== ph) { E.ph = ph; E.photo.style.display = ph ? "block" : "none"; } if (ph) { const s = C.shot ? Math.max(0, 1 - (C.t - C.shot) * 2.6) : 0; E.photo.style.background = "rgba(255,255,255," + (s * 0.9).toFixed(3) + ")"; }
 }
 
 /* ---------- trénink: kužely, cíle v brance, prázdná hala ---------- */
@@ -3033,7 +3188,7 @@ function markTrain(A) {      // branky slalomu a čára, zpoza které se stříl
    Hra si do záznamu ukládá jen polohy. Švihy, pády a výšku míčku si proto 3D pamatuje samo, podle snímku záznamu. */
 // sprint s hokejkou v jedné ruce; jakmile hráč kvedlá, vezme ji zase do obou
 function sprOf(o) { const D = R.drb; return (o.spr || 0) * (D && D.o === o ? 1 - smooth((D.hk || 0) * 3) : 1); }
-function readState(o) { return { swT: o.swT || 0, swD: o.swD || 0.34, swA: o.swA || 1, fl: o.fall || 0, dir: o.fallDir || 1, hit: o.hitT > 0, stun: o.stun > 0, fool: !o.goalie && o.fool > 0, spr: sprOf(o), trk: o.trk ? { k: o.trk.k, u: clamp(o.trk.t / o.trk.d, 0, 1), sd: o.trk.sd } : null }; }
+function readState(o) { return { swT: o.swT || 0, swD: o.swD || 0.34, swA: o.swA || 1, fl: o.fall || 0, dir: o.fallDir || 1, hit: o.hitT > 0, stun: o.stun > 0, fool: !o.goalie && o.fool > 0, spr: sprOf(o) * (1 - (o.bk || 0)), bk: o.bk || 0, trk: o.trk ? { k: o.trk.k, u: clamp(o.trk.t / o.trk.d, 0, 1), sd: o.trk.sd } : null }; }
 function recordMeta(A) {
     if (A.state !== "play" && A.state !== "so") return; const fr = A.rec && A.rec[A.rec.length - 1]; if (!fr || R.meta.has(fr)) return;
     const m = new Map(); A.T.forEach(TT => TT.sk.forEach(s => { if (s.swT > 0 || s.fall > 0 || s.hitT > 0 || s.trk || s.fool > 0 || s.spr > 0.02) m.set(s, readState(s)); })); const D = R.drb || {}; R.meta.set(fr, { m, y: R.ballPos.y, ox: D.off ? D.off.x : 0, oz: D.off ? D.off.z : 0, ph: D.ph, w: D.w, o: A.puck.owner && !A.puck.owner.goalie ? A.puck.owner : null });
@@ -3046,7 +3201,11 @@ function updateFigs(A, dt) {
     const rs = A.state === "replay" && A.rp && A.rp.ps, put = (o, kit, kind, ti, pl) => {
         seen.add(o); let f = R.figs.get(o), fresh = false; if (!f) { R.figs.set(o, f = makeFig(o, kit, kind, ti)); fresh = true; } else if (f.p !== (pl || o.p)) dress(f, pl && pl !== o.p ? { p: pl, x: o.x } : o);      // v sestřihu hraje ten, kdo tam tehdy byl
         f.g.visible = !(A.state === "walk" && kind !== "r" && o.y < ARC.Y0 + 9); if (paused && !fresh) return; const over = A.state === "end" || A.state === "stars" || A.state === "stats", res = ti === undefined ? 0 : A.score[ti] - A.score[1 - ti]; f.force = over && res < 0 ? "sad" : null;
-        const p = kind === "g" ? o : roundCorner(o.x, o.y, 12), w = toWorld(p.x, p.y); let a = -Math.atan2(o.fy, o.fx); if (f.ang === null) f.ang = a; let d = a - f.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); f.ang += d * (1 - Math.exp(-13 * dt));
+        const p = kind === "g" ? o : roundCorner(o.x, o.y, 12), w = toWorld(p.x, p.y); let a = -Math.atan2(o.fy, o.fx);
+        if (kind === "g" && ti !== undefined && A.T[ti] && /^(play|so|faceoff|replay|goal|stop)$/.test(A.state) && !(o.celeb > 0 || o.cel > 0 || o.cel2 > 0)) {      // brankář vždy čelem k míčku, nejvýš bokem (nikdy zády ke hřišti); když je míček v brance, zůstane čelem do hřiště
+            const dg = A.T[ti].dir, bx = (A.puck.x - o.x) * dg, by = A.puck.y - o.y, sit = A.puck.goalIn || (bx < -2 && Math.abs(A.puck.y - ARC.CY) < ARC.GH + 8), r = Math.hypot(bx, by) < 4 || sit ? 0 : clamp(Math.atan2(by, Math.max(bx, 0.001)), -1.3, 1.3); a = -Math.atan2(Math.sin(r), dg * Math.cos(r));
+        }
+        if (f.ang === null) f.ang = a; let d = a - f.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); f.ang += d * (1 - Math.exp(-13 * dt));
         const jump = fresh || Math.hypot(w.x - f.x, w.z - f.z) > 1.2; if (jump) { f.vx = f.vz = 0; f.B = null; } else if (dt > 0.001) { f.vx = damp(f.vx, (w.x - f.x) / dt, 14, dt); f.vz = damp(f.vz, (w.z - f.z) / dt, 14, dt); }
         f.x = w.x; f.z = w.z;
         const st = A.state === "replay" ? (rep && rep.m.get(o) || { swT: 0, fl: 0 }) : readState(o), wd = A.wd && A.wd[o.ti]; st.wind = wd && wd.s === o && A.state !== "replay" ? clamp((wd.t - 0.06) / 0.6, 0.05, 1) : 0;
@@ -3062,6 +3221,7 @@ function updateFigs(A, dt) {
     const wu = A.state === "walk" && A.walk && A.walk.t < 0 ? A.walk : null; if (wu && wu.ex) { let mk = 0; wu.ex.forEach(o => { if (R.figs.has(o) || !mk++) put(o, A.colors[o.ti], "p", o.ti); }); R.wex = wu.ex; }
     else if (R.wex) { R.wex.forEach(o => { const f = R.figs.get(o); if (f) { dropFig(f); R.figs.delete(o); } }); R.wex = null; }
     if (A.state === "cup" && A.cup) A.cup.ex.forEach(o => put(o, A.colors[o.ti], "p", o.ti));
+    krivanPreStep(A, wu, dt, paused);
     if (A.refs && A.state !== "replay" && A.state !== "cup" && !A.train) A.refs.forEach(r => put(r, { body: "#f4f6fa", yoke: "#f4f6fa", pants: "#0b1220", socks: "#0b1220", trim: "#0b1220" }, "r"));
     R.figs.forEach((f, o) => { if (seen.has(o)) return; f.g.visible = false; if (A.train && A.train.as && !o.goalie) { dropFig(f); R.figs.delete(o); } });      // All-Star: závodník, který už běžel, se uvolní z paměti
 }
@@ -3072,13 +3232,83 @@ function updateFigs(A, dt) {
    ===================================================================== */
 // opakovaný záběr má tři části: od mantinelu, za střelcem a zpomalený detail u branky (pokaždé z jiného místa)
 function repShot(A) {
-    const r = A.rp, n = r.frames.length, f = A.rpT * 30; if (!r._cam) { R.repN = (R.repN || 0) + 1; r._cam = ["rep5", "rep3", "rep4"][R.repN % 3]; }
+    const r = A.rp, n = r.frames.length, f = A.rpT * 30; if (r.zz && window.zzKamera) return zzKamera(A); if (!r._cam) { R.repN = (R.repN || 0) + 1; r._cam = ["rep5", "rep3", "rep4"][R.repN % 3]; }
     if (r.tv && /^(hit|klicka|combo)$/.test(r.kind)) return f < n * 0.45 ? "rep1" : "rep2"; if (A.best) return f > n - 26 ? r._cam : A.best.i % 2 ? "rep2" : "rep1";
     return f > n - 26 ? r._cam : f > n - 70 && n > 90 ? "rep2" : "rep1";
 }
-/* ---------- kamery a grafika předzápasových střihů ---------- */
+/* ---------- Pavel Křivan: moderátor a kameraman Bedrwood Studia ----------
+   Stylizovaná postava (žádná fotka): kulatý obličej, krátké hnědé vousy a vlasy, vždy v obleku a s mikrofonem.
+   Používá ho All-Star (rozhovory), galavečery (moderuje) a předzápasové záběry (staví kameru na tribuně). */
+var KRIVAN = { n: "Pavel Křivan", hairFix: { fix: 1, col: "#6e5a46", top: 0.0021, side: 0.0015, len: 0, line: [0.7, 0.74, 0.79, 0.84, 0.88, 0.9, 0.9, 0.9, 0.88, 0.84, 0.79, 0.74, 0.7] }, lk: { skin: "#eec39d", hair: "#6e5a46", beard: 3, eye: "#5b4028", tall: 0.985, hand: 1 } };
+function arcKrivanKit() { return { suit: 1, coach: 1, body: "#1d2740", yoke: "#1d2740", pants: "#1d2740", socks: "#1d2740", kl: "#141b2d", trim: "#2563eb" }; }
+function arcBwTex() { if (!R.bwTex) { R.bwTex = new T.TextureLoader().load("loga/bedrwood.webp"); R.bwTex.colorSpace = T.SRGBColorSpace; } return R.bwTex; }
+function arcMic() {      // ruční mikrofon s kostkou Bedrwood
+    const g = new T.Group(), dk = new T.MeshStandardMaterial({ color: "#11151f", roughness: 0.5 }), gr = new T.MeshStandardMaterial({ color: "#a3acb6", roughness: 0.35, metalness: 0.6 }), lm = new T.MeshStandardMaterial({ map: arcBwTex(), roughness: 0.6 });
+    const st = new T.Mesh(new T.CylinderGeometry(0.014, 0.011, 0.2, 12), dk), hd = new T.Mesh(new T.SphereGeometry(0.036, 16, 12), gr), cb = new T.Mesh(new T.BoxGeometry(0.07, 0.056, 0.07), [lm, lm, dk, dk, lm, lm]); hd.position.y = 0.125; cb.position.y = 0.06; g.add(st, hd, cb); return g;
+}
+function krivanFig(o) { if (!R.suitGeo && window.gvOblek) { R.suitGeo = gvOblek; R.suitTex = gvLatka; } const f = makeFig(o, arcKrivanKit(), "s"); f.helm.visible = false; return f; }
+function krivanVlasy(f) { if (f && f.hm && f.hm.hair) f.hm.hair.color.set(KRIVAN.lk.hair); }      // na fotce má kšiltovku, vlasy má ve skutečnosti krátké
+// zaoblený kvádr (vytažený zaoblený obdélník se zkosením)
+function bwRBox(w, h, d, r) { const sh = new T.Shape(), x = -d / 2 + r, y = -h / 2 + r, W = d - 2 * r, H = h - 2 * r; sh.moveTo(x, y - r); sh.lineTo(x + W, y - r); sh.quadraticCurveTo(x + W + r, y - r, x + W + r, y); sh.lineTo(x + W + r, y + H); sh.quadraticCurveTo(x + W + r, y + H + r, x + W, y + H + r); sh.lineTo(x, y + H + r); sh.quadraticCurveTo(x - r, y + H + r, x - r, y + H); sh.lineTo(x - r, y); sh.quadraticCurveTo(x - r, y - r, x, y - r);
+    const b = Math.min(r * 0.6, 0.012), G = new T.ExtrudeGeometry(sh, { depth: w - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 6 }); G.translate(0, 0, -(w - 2 * b) / 2); G.rotateY(-Math.PI / 2); return G; }
+// nálepka s logem Bedrwood: zaoblené rohy, tenký světlý okraj, lesk jako fólie
+function bwDecalMat() {
+    if (R.bwDec) return R.bwDec; const c = canvas(256, 256), q = c.getContext("2d"), t = tex(c), m = R.bwDec = new T.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.28, metalness: 0.05 }), im = new Image();
+    im.onload = () => { q.clearRect(0, 0, 256, 256); q.save(); q.beginPath(); q.roundRect(6, 6, 244, 244, 34); q.clip(); q.drawImage(im, 0, 0, 256, 256); const gl = q.createLinearGradient(0, 0, 256, 256); gl.addColorStop(0, "rgba(255,255,255,.22)"); gl.addColorStop(0.45, "rgba(255,255,255,0)"); q.fillStyle = gl; q.fillRect(0, 0, 256, 256); q.restore(); q.lineWidth = 5; q.strokeStyle = "rgba(255,255,255,.85)"; q.beginPath(); q.roundRect(6, 6, 244, 244, 34); q.stroke(); t.needsUpdate = true; }; im.src = "loga/bedrwood.webp"; return m;
+}
+// moderní vysílací kamera Bedrwood na stativu s hydraulickou hlavou; vrací otočnou hlavu a místo pro ruku na páce
+function bwKamera(tp) {
+    const M = (c, r, m, e) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0, emissive: e || "#000000" }), body = M("#2b313b", 0.38, 0.35), dk = M("#121519", 0.5, 0.2), rub = M("#1a1c20", 0.85), al = M("#b9c2cc", 0.28, 0.85), cf = M("#23272e", 0.32, 0.5);
+    const add = (geo, m, px, py, pz, pa, rx, ry, rz) => { const o = new T.Mesh(geo, m); o.position.set(px, py, pz); o.rotation.set(rx || 0, ry || 0, rz || 0); o.castShadow = o.receiveShadow = true; pa.add(o); return o; }, cyl = (r1, r2, l, n) => new T.CylinderGeometry(r1, r2, l, n || 24);
+    // stativ: karbonové nohy s hliníkovými zámky, rozpěrka uprostřed, miska a hydraulická hlava
+    for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5, ca = Math.cos(a), sa = Math.sin(a), lg = new T.Group(); lg.position.set(ca * 0.05, 1.2, sa * 0.05); lg.rotation.set(sa * 0.3, 0, -ca * 0.3); tp.add(lg); add(cyl(0.017, 0.017, 0.62, 10), cf, 0, -0.31, 0, lg); add(cyl(0.012, 0.011, 0.62, 10), cf, 0, -0.9, 0, lg); add(cyl(0.021, 0.021, 0.05, 10), al, 0, -0.62, 0, lg); add(new T.SphereGeometry(0.022, 10, 8), rub, 0, -1.22, 0, lg); add(cyl(0.006, 0.006, 0.36, 6), al, -ca * 0.15, -0.62, -sa * 0.15, tp, 0, -a, Math.PI / 2).position.set(ca * 0.13, 0.62, sa * 0.13); }
+    add(cyl(0.07, 0.05, 0.06), al, 0, 1.22, 0, tp); add(cyl(0.065, 0.065, 0.07), dk, 0, 1.28, 0, tp);
+    const pan = new T.Group(); pan.position.y = 1.32; tp.add(pan); add(new T.BoxGeometry(0.11, 0.025, 0.24), al, 0, 0.012, 0, pan);
+    // tělo s pruhem v barvách Bedrwood, ramenní opěrka a boční panel s displejem
+    add(bwRBox(0.22, 0.26, 0.5, 0.05), body, 0, 0.16, -0.02, pan); add(bwRBox(0.18, 0.06, 0.24, 0.025), rub, 0, 0.035, -0.14, pan);
+    const st = canvas(128, 8), sq = st.getContext("2d"), sg = sq.createLinearGradient(0, 0, 128, 0); sg.addColorStop(0, "#1d4ed8"); sg.addColorStop(1, "#e11d48"); sq.fillStyle = sg; sq.fillRect(0, 0, 128, 8); const sm = new T.MeshStandardMaterial({ map: tex(st), roughness: 0.3, emissive: "#ffffff", emissiveMap: tex(st), emissiveIntensity: 0.35 });
+    [-1, 1].forEach(k => { add(new T.PlaneGeometry(0.44, 0.018), sm, k * 0.1125, 0.255, -0.02, pan, 0, k * Math.PI / 2); add(new T.PlaneGeometry(0.17, 0.17), bwDecalMat(), k * 0.1125, 0.14, 0.02, pan, 0, k * Math.PI / 2); });
+    add(new T.BoxGeometry(0.006, 0.06, 0.1), M("#0b1220", 0.1, 0, "#0ea5e9"), -0.113, 0.13, -0.19, pan).material.emissiveIntensity = 0.5;
+    // objektiv: tubus, dva gumové prstence s drážkami, červený proužek, sluneční clona a sklo s odleskem
+    const ln = new T.Group(); ln.position.set(0, 0.155, 0.23); pan.add(ln); const L = (geo, m, zz) => add(geo, m, 0, 0, zz, ln, Math.PI / 2);
+    L(cyl(0.078, 0.082, 0.36), dk, 0.18); L(cyl(0.088, 0.088, 0.07, 32), rub, 0.1); L(cyl(0.091, 0.091, 0.012, 32), dk, 0.1); L(cyl(0.088, 0.088, 0.06, 32), rub, 0.24); L(cyl(0.0835, 0.0835, 0.008, 32), M("#dc2626", 0.4), 0.3); L(cyl(0.106, 0.09, 0.07, 32), dk, 0.385);
+    add(new T.CircleGeometry(0.074, 32), new T.MeshPhysicalMaterial({ color: "#0d1a33", roughness: 0.02, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0, sheen: 0.4, sheenColor: "#6d28d9", envMap: R.env || (R.env = hallEnv()), envMapIntensity: 1.6 }), 0, 0, 0.405, ln);
+    add(new T.BoxGeometry(0.05, 0.075, 0.12), rub, 0.105, -0.01, 0.14, ln, 0, 0, 0);
+    // rukojeť nahoře se směrovým mikrofonem a červenou kontrolkou
+    add(new T.TorusGeometry(0.1, 0.012, 8, 24, Math.PI), dk, 0, 0.29, -0.04, pan, 0, Math.PI / 2); add(cyl(0.012, 0.012, 0.3, 12), al, 0.0, 0.34, 0.16, pan, Math.PI / 2); add(cyl(0.018, 0.018, 0.12, 12), M("#3f4650", 0.95), 0, 0.34, 0.34, pan, Math.PI / 2);
+    const ty = add(new T.BoxGeometry(0.03, 0.016, 0.01), M("#ff2d2d", 0.3, 0, "#ff1a1a"), 0, 0.27, 0.225, pan); ty.material.emissiveIntensity = 2.2;
+    // výklopný monitor vlevo vzadu se svítícím obrazem
+    const vc = canvas(160, 100), vq = vc.getContext("2d"), vg = vq.createLinearGradient(0, 0, 0, 100); vg.addColorStop(0, "#5b8bd6"); vg.addColorStop(0.55, "#c9d3df"); vg.addColorStop(1, "#8a97a8"); vq.fillStyle = vg; vq.fillRect(0, 0, 160, 100); vq.strokeStyle = "#e11d48"; vq.lineWidth = 3; vq.beginPath(); vq.ellipse(80, 72, 46, 14, 0, 0, 6.3); vq.stroke(); vq.fillStyle = "#ff2d2d"; vq.beginPath(); vq.arc(12, 11, 5, 0, 6.3); vq.fill(); vq.strokeStyle = "rgba(255,255,255,.85)"; vq.lineWidth = 2; vq.strokeRect(6, 4, 148, 92);
+    const vf = new T.Group(); vf.position.set(-0.15, 0.25, -0.12); vf.rotation.y = -0.5; pan.add(vf); add(cyl(0.008, 0.008, 0.07, 8), al, 0.035, -0.01, 0, vf, 0, 0, Math.PI / 2); add(bwRBox(0.02, 0.1, 0.15, 0.012), dk, -0.01, 0, 0, vf); const vt = tex(vc); add(new T.PlaneGeometry(0.13, 0.08), new T.MeshBasicMaterial({ map: vt }), -0.021, 0, 0, vf, 0, -Math.PI / 2);
+    // páka pro otáčení hlavou, za ni drží Pavel
+    const hn = add(cyl(0.014, 0.014, 0.5, 10), al, 0.09, -0.02, -0.4, pan, Math.PI / 2 - 0.4); add(cyl(0.02, 0.02, 0.12, 10), rub, 0.09, -0.115, -0.63, pan, Math.PI / 2 - 0.4); const hp = new T.Object3D(); hp.position.set(0.09, -0.115, -0.63); pan.add(hp);
+    return { pan, hp };
+}// předzápasový záběr „kam“: Pavel na tribuně u velké kamery na stativu, nastavuje ji a kouká hledáčkem na hřiště
+function krivanPreStep(A, W, dt, paused) {
+    const s = W && W.pre && W.pre.find(q => q.k === "kam"); let K = R.kriv;
+    if (!s) { if (K) { R.scene.remove(K.g); dropFig(K.f); K.hid.forEach(([m, i, M4]) => { m.setMatrixAt(i, M4); m.instanceMatrix.needsUpdate = true; }); R.kriv = null; } return; }
+    if (!K) {
+        const zs = 1, x = s.sd * 8, z = zs * (HZ + 1.45), y = 0.46, g = new T.Group(), M = (c, r, m) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0 }), bl = M("#161a22", 0.42, 0.35), mt = M("#8a96a3", 0.3, 0.75), lm = M("#ffffff", 0.55); lm.map = arcBwTex();
+        const box = (w, h, d, m, px, py, pz, pa) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(px, py, pz); b.castShadow = b.receiveShadow = true; (pa || g).add(b); return b; };
+        box(2.4, y, 1.5, M("#2b3342", 0.85), x, y / 2, z); box(2.4, 0.03, 0.04, M("#facc15", 0.5), x, y + 0.01, z - zs * 0.74);
+        const tp = new T.Group(); tp.position.set(x, y, z - zs * 0.3); tp.rotation.y = zs > 0 ? Math.PI : 0; g.add(tp); const kam = bwKamera(tp), pan = kam.pan, hp = kam.hp;
+        const cs = new T.Mesh(bwRBox(0.5, 0.34, 0.36, 0.03), M("#1f242d", 0.5, 0.25)); cs.position.set(x + s.sd * -0.75, y + 0.17, z + zs * 0.25); cs.rotation.y = zs > 0 ? Math.PI : 0; cs.castShadow = cs.receiveShadow = true; g.add(cs); [-1, 1].forEach(k => box(0.52, 0.025, 0.025, mt, 0, k * 0.16, 0.17, cs)); const cl = new T.Mesh(new T.PlaneGeometry(0.22, 0.22), bwDecalMat()); cl.position.set(0, 0, 0.181); cs.add(cl); const mic = arcMic(); mic.rotation.z = Math.PI / 2; mic.position.set(x + s.sd * -0.75, y + 0.365, z + zs * 0.25); g.add(mic);
+        R.scene.add(g); const o = { p: KRIVAN, x: ARC.CX + x / S, y: ARC.CY + z / S, vx: 0, vy: 0, fx: 0, fy: -zs, nat: 1, act: null, wl: null }, f = krivanFig(o);
+        const hid = [], M4 = new T.Matrix4(), Z0 = new T.Matrix4().makeScale(0, 0, 0), v = new T.Vector3(); R.scene.updateMatrixWorld(true); R.scene.traverse(m => { if (!m.isInstancedMesh || g.children.includes(m)) return; for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M4); v.setFromMatrixPosition(M4).applyMatrix4(m.matrixWorld); if (Math.abs(v.x - x) < 1.9 && (v.z - z) * zs > -0.9 && (v.z - z) * zs < 1.3 && v.y < 3.2) { hid.push([m, i, M4.clone()]); m.setMatrixAt(i, Z0); m.instanceMatrix.needsUpdate = true; } } });      // kolem kamery volné místo, žádný divák v záběru přes Pavla
+        K = R.kriv = { g, f, o, pan, hp, x, y, z, zs, s, hid };
+    }
+    const f = K.f, o = K.o, u = W.su || 0, kam = W.shot === K.s, t = performance.now() / 1000; f.g.visible = K.g.visible = kam && u < 0.58;      /* přes hledáček kameru ani Pavla nevidíme */
+    if (!kam || paused) return; krivanVlasy(f);
+    K.pan.rotation.y = u < 0.45 ? Math.sin(t * 1.3) * 0.12 * (1 - u / 0.45) + 0.05 * Math.sin(t * 0.4) : 0.03 * Math.sin(t * 0.6);
+    const lean = u > 0.42 ? smooth((u - 0.42) / 0.12) : 0; seat(f, K.x + 0.06 * K.zs, K.y, K.z + K.zs * (0.48 - lean * 0.08), K.zs * Math.PI / 2 + 0.05);
+    K.g.updateMatrixWorld(true); f.g.updateWorldMatrix(true, false); o.mic = f.g.worldToLocal(K.hp.getWorldPosition(new T.Vector3()));
+    const wv = u > 0.12 && u < 0.42, c = R.cam.position; o.mil = wv ? V(0.2, 1.6 + 0.03 * Math.abs(Math.sin(t * 8)), -0.5 + 0.1 * Math.sin(t * 8)) : null; if (wv) o.mic = null;      // na chvíli se otočí do vysílací kamery a zamává
+    o.wl = wv ? { x: ARC.CX + c.x / S, y: ARC.CY + c.z / S, z: c.y } : lean > 0.5 ? { x: ARC.CX + (K.x + K.pan.rotation.y * 4) / S, y: ARC.CY + (K.z - K.zs * 8) / S, z: 1.55 } : { x: ARC.CX + K.x / S, y: ARC.CY + (K.z - K.zs * 0.5) / S, z: 0.9 + 0.5 * lean };
+    animate(f, o, A, { swT: 0, fl: 0, fall: 0, wind: 0 }, Math.max(dt, 0.001));
+}/* ---------- kamery a grafika předzápasových střihů ---------- */
 function preCam(A, W, aim, tall, asp) {
     const s = W.shot, u = W.su, e = smooth(u), d = s.sd, low = R.arena && R.arena.low, k = s.k === "cube" && low ? "crane" : s.k, pos = (x, y, z) => aim.position.set(x, y, z), at = (x, y, z) => aim.lookAt(x, y, z), far = asp < 1 ? 1.35 : 1;
+    if (k === "kam") { const K = R.kriv; if (!K) return tall(50, 44); if (u < 0.58) { const v = smooth(u / 0.58); pos(K.x + d * (2.5 - 0.5 * v), K.y + 1.5, K.z - K.zs * (1.25 - 0.1 * v)); at(K.x + d * 0.1, K.y + 1.25, K.z + K.zs * 0.35); return tall(46, 40); } const v = (u - 0.58) / 0.42; pos(K.x, K.y + 1.5, K.zs * (HZ - 0.35)); at(K.x * 0.35 + d * (-4 + 8 * v), 0.6, -K.zs * 2); return tall(30, 28); }
     if (k === "wide") { pos(d * (-17 + 23 * u), 13 - 3 * e, 25 - 2.5 * e); at(d * (-5 + 8 * u), 0.9, -6); return tall(56, 46); }
     if (k === "crane") { pos(d * (2.5 - 3 * u), 1.1 + 4.4 * e, 2.5); at(d * -1.5 * u, 1.9 - 0.5 * e, -15.2); return tall(58, 52); }
     if (k === "low") { pos(d * (-22 + 7 * u), 0.7 + 0.8 * e, 5.6 - 1.8 * u); at(d * 6, 2.1, -11); return tall(56, 50); }
@@ -3101,6 +3331,7 @@ function preCam(A, W, aim, tall, asp) {
 function preHud(A, W) {      // titulek zápasu a televizní lišta se statistikami
     const E = R.sh, s = W && W.t < 0 ? W.shot : null, sec = s ? W.su * s.d : 0, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }, pic = (c, src, alt) => { const i = mk("img", c); i.alt = ""; i.onerror = () => { if (alt && !i._f) { i._f = 1; i.src = alt; } else i.remove(); }; i.src = src || ""; return i; };
     if (!E.pre) { if (!s) return; E.pre = mk("div", "a3-pre"); E.bar = mk("div", "a3-bar"); E.walk.parentNode.append(E.pre, E.bar); }
+    const vf = !!(s && s.k === "kam" && W.su >= 0.58); if (vf && !E.vf) { E.vf = mk("div", "a3-vf"); E.vf.append(mk("i"), mk("i"), mk("i"), mk("i"), mk("b", "", "● REC"), mk("span"), pic("", "loga/bedrwood.webp")); E.walk.parentNode.append(E.vf); } if (E.vf) { if (E.vf._on !== vf) { E.vf._on = vf; E.vf.classList.toggle("on", vf); } if (vf) { const c = Math.floor(performance.now() / 40); E.vf.children[5].textContent = "BEDRWOOD  00:" + String(Math.floor(c / 1500) % 60).padStart(2, "0") + ":" + String(Math.floor(c / 25) % 60).padStart(2, "0") + ":" + String(c % 25).padStart(2, "0"); } }
     const tl = s && s.title && sec > 0.45 ? s : null, br = s && s.bar && sec > 0.55 ? s : null, rest = s ? s.d - sec : 0;
     if (E.tl !== tl) { E.tl = tl; E.pre.className = "a3-pre"; if (tl) { E.pre.textContent = ""; const H = A.homeTi, nm = i => A.teams[i], row = mk("div", "rw"), tm = i => { const b = mk("div", "tm" + (i === H ? "" : " r")); b.style.setProperty("--c", teamCol(A.colors[i])); b.append(pic("", db.teams[nm(i)].logo), mk("b", "", nm(i))); return b; }; row.append(tm(H), mk("i", "", "VS"), tm(1 - H)); E.pre.append(mk("small", "", arcPreTitle(A)), row, mk("small", "dn", db.teams[nm(H)].abbr === "CZE" ? "ARÉNA PRAHA" : derbyOf(A) ? A.derby.nm : "DIVÁKŮ " + (A.hall ? A.hall.att : "–"))); void E.pre.offsetWidth; E.pre.classList.add("on"); } }
     if (E.br !== br) { E.br = br; E.bar.className = "a3-bar"; if (br) {
@@ -3180,6 +3411,7 @@ function updateCamera(A, dt) {
         else if (i === 1) { aim.position.set(cp.x - 1.3, 1.45, cp.z + 3.2); fov = tall(38, 42); aim.lookAt(cp.x + 0.25, 1.35, cp.z - 0.5); }
         else if (i === 2) { const u = t - T3[1], a = -0.5 + u * 0.22; aim.position.set(cp.x + Math.sin(a) * 4.1, 0.95 + u * 0.12, cp.z - 0.8 + Math.cos(a) * 4.1); fov = tall(46, 48); aim.lookAt(cp.x, 1.62, cp.z - 0.9); }
         else if (i === 3) { const u = t - T3[2], a = 0.75 - u * 0.12; aim.position.set(cp.x + 0.6 + Math.sin(a) * 3.4, 1.15, cp.z - 0.8 + Math.cos(a) * 3.4); fov = tall(44, 46); aim.lookAt(cp.x + 0.7, 1.68, cp.z - 0.9); }
+        else if (i === 5) { const u = t - T3[4] - C3.gi * (T3[5] - T3[4]) / 3, n = C3.grp[C3.gi].length; fov = tall(n > 2 ? 30 : 27, n > 2 ? 25 : 23); aim.position.set(cp.x + 0.15 - u * 0.03, 1.05, cp.z + 6.4 - u * 0.08); aim.lookAt(cp.x, 0.9, cp.z + 0.2); }
         else { const u = t - T3[3], w = C3.n * S + (asp < 1 ? 0.7 : 1.1), h3 = Math.tan(17 * Math.PI / 180), q = Math.min(Math.max(1.58 / h3, w / (h3 * asp)), 7.4); fov = 2 * Math.atan(Math.max(1.58, w / asp) / q) * 180 / Math.PI; aim.position.set(cp.x, 1.6, cp.z - 0.7 + q - u * 0.07); aim.lookAt(cp.x, 1.3, cp.z - 0.7); }
     } else if (KS) fov = asCam(A, KS, aim, tall, asp) || preCam(A, { shot: KS, su: KS.u }, aim, tall, asp); else if (TS) fov = preCam(A, TS, aim, tall, asp); else if (W && W.t < 0) fov = preCam(A, W, aim, tall, asp); else if (W) {
         const i = +kind[4], ti = i < 2 ? W.first : 1 - W.first, x = -A.T[ti].dir * 118 * S, v = i < 2 ? clamp((W.t - 3.5) / 1.4, 0, 1) : clamp((W.t - 7.6) / 2.5, 0, 1), n = -Math.sign(x);
@@ -3187,7 +3419,7 @@ function updateCamera(A, dt) {
         else if (i < 4) { const z = 3.9 - v * (i === 1 ? 4.2 : 6.6); aim.position.set(x + n * 2.5, 1.62, z + 0.7); fov = tall(38, 46); aim.lookAt(x, 1.42, z - 0.35); }
         else { const q = clamp((W.t - 10.1) / 1.9, 0, 1); aim.position.set(0, 1.7 + 2.6 * smooth(q), 8.1); fov = tall(62, 56); aim.lookAt(0, 1.0, -1.2); }
     } else if (kind[0] === "r") {
-        const g = A.rp && A.rp.ti === 1 ? -1 : 1, gx = g * GLX, sl = clamp((A.rpT * 30 - A.rp.frames.length + 26) / 40, 0, 1);
+        const g = A.rp && A.rp.ti === 1 ? -1 : 1, gx = g * GLX, sl = A.rp.zz ? 0 : clamp((A.rpT * 30 - A.rp.frames.length + 26) / 40, 0, 1);
         if (kind === "rep1") { aim.position.set(g * (GLX - 5) + (F.x - g * GLX) * 0.15, 2.5, 7.8); fov = tall(32, 36); aim.lookAt(F.x, 0.7, F.z); }
         else if (kind === "rep2") { const c = clamp(F.x - g * 5.2, -HX + 1, HX - 1); aim.position.set(c, 2.5, clamp(F.z * 1.15 + 0.8, -HZ + 1.2, HZ - 1.2)); fov = tall(36, 42); aim.lookAt(gx, 0.8, F.z * 0.3); }
         else if (kind === "rep3") { aim.position.set(gx + g * 2.35, 2.35 + sl * 0.25, 0.8 - sl * 0.6); fov = tall(48, 50); aim.lookAt(gx - g * 0.9, 0.45, F.z * 0.2); }       // zezadu přes síť
@@ -3226,7 +3458,8 @@ function setQuality(q) {
     if (R.comp) { R.comp.dispose(); R.comp = null; }
     if (Q.bloom) {
         const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: Q.msaa }), cp = R.comp = new ADD.EffectComposer(rn, rt);
-        cp.addPass(new ADD.RenderPass(R.scene, R.cam)); cp.addPass(new ADD.UnrealBloomPass(new T.Vector2(4, 4), 0.28, 0.5, 1.15)); cp.addPass(new ADD.OutputPass());
+        cp.addPass(new ADD.RenderPass(R.scene, R.cam));
+        cp.addPass(new ADD.UnrealBloomPass(new T.Vector2(4, 4), 0.28, 0.5, 1.15)); cp.addPass(new ADD.OutputPass());
     }
     R.w = 0; crowdCount(); R.warm = 0; R.slowT = 0; R.avg = 16;
 }
@@ -3347,7 +3580,7 @@ function arc3dDraw() {
         R.ledTex.offset.x = (A.time * 0.035) % 1;
         R.lamps.forEach(l => { l.m.emissiveIntensity = A.state === "goal" && A.lampX && Math.sign(A.lampX - ARC.CX) === l.d && Math.sin(A.time * 22) > -0.2 ? 7 : 0; });
         recordMeta(A); updateFigs(A, dt); updateBench(A, fdt); updateWarm(A); updateFlags(A, fdt); updateShow(A, fdt); updateDerby(A, fdt); updateCup(A, fdt); updateTrain(A, fdt); if (window.asShow) asShow(A, fdt); { const g = P.owner && P.owner.goalie && R.figs.get(P.owner); if (g && g.inGlove) R.ball.position.copy(g.bones[BI.haL].localToWorld(R.v.set(0.13, -0.155, -0.02))); } updateCamera(A, dt); updateBall(A); { const nb = !!(A.train && A.train.nob); if (nb) R.ball.visible = R.halo.visible = false; else if (R.nob) R.ball.visible = true; R.nob = nb; } updateShowHud(A); updateMarkers(A); updateFx(A, fdt); updateBoards2D(A); updateTags(A);
-        if (R.comp) R.comp.render(dt); else R.rn.render(R.scene, R.cam); pinProg(); tvHead(A);
+        if (R.comp) R.comp.render(dt); else R.rn.render(R.scene, R.cam); if (A.quick) mmLdCap(A, R); pinProg(); tvHead(A);
     } catch (e) { fail(e); setActive(false); arcDraw(); return; }
     drawHud(A);
 }
@@ -3393,16 +3626,17 @@ function stOpen() {
 }
 window.arc3dStage = {
     can: () => wanted() && R.status !== "failed" && !R.off, ready: () => R.status === "ready" && wanted() && !R.off, load,
-    hot: st => st.map(s => getFace(s.p)).every(q => q.hot),
+    hot: st => st.map(s => getFace(s.p)).every(q => q.hot), hotN(l) { const n = l.map(p => getFace(p)).filter(q => q.hot).length, w = R.faceQ; if (n < l.length && w && w.length > 1) { const a = w.filter(j => l.includes(j.p)); if (a.length) R.faceQ = [...a, ...w.filter(j => !l.includes(j.p))]; } return n; },      // koho je potřeba teď, ten jde ve frontě první
+    done: () => SG.l.every(q => q.ok && R.artM && R.artM.has(SG.m.colors[q.o.ti])), again() { SG.l.forEach(q => q.in = 0); },      // done = dresy i loga jsou na postavách, again = postavy znovu přijedou na místo
     // postava číslo i: hráč p v dresu týmu tn, act = póza
     set(i, tn, p, act) {
         const gk = p.p === "G", hk = (gk ? "g" : "p") + i; if (gk) act = "stand"; else if (!act || act === "stand") act = "opre";
-        stOpen(); const q0 = SG.l[i]; if (q0 && q0.tn === tn && q0.o.p === p) { if (act && q0.o.act.k !== act) q0.o.act = { k: act, t0: SG.t }; return; }
+        const faze = (a, t) => /^post/.test(a) ? -(hash("postoj " + p.n) % 1000) / 40 : t; stOpen(); const q0 = SG.l[i]; if (q0 && q0.tn === tn && q0.o.p === p) { if (act && q0.o.act.k !== act) q0.o.act = { k: act, t0: faze(act, SG.t) }; return; }
         stDrop(q0); const m = SG.m, kt0 = getKit(tn).home, kk = JSON.stringify(kt0), kit = (SG.kits = SG.kits || {})[kk] || (SG.kits[kk] = kt0), lsrc = db.teams[tn].logo || "", LG = SG.lg = SG.lg || {}, h0 = R.helmM && R.helmM[hk]; m.T[i] = gk ? { g: { p }, sk: [], box: [] } : { sk: [], box: [] }; m.teams[i] = tn; m.colors[i] = kit; R.logos[i] = LG[lsrc] || null; if (h0 && (gk || h0.tn !== tn || h0.kit !== kit)) { h0.mat.map.dispose(); h0.mat.dispose(); delete R.helmM[hk]; }
-        const o = { p, ti: i, goalie: gk, x: ARC.CX, y: ARC.CY, fx: 1, fy: 0, vx: 0, vy: 0, act: { k: act || "stand", t0: -9 }, wl: { x: ARC.CX, y: ARC.CY, z: 1.5 } }, f = makeFig(o, kit, gk ? "g" : "p", i), gl = new T.Mesh(new T.PlaneGeometry(5, 4.6), new T.MeshBasicMaterial({ map: SG.gt, color: teamCol(kit), transparent: true, depthWrite: false, fog: false, opacity: 0.62 })); SG.sc.add(f.g, gl);
+        const o = { p, ti: i, goalie: gk, x: ARC.CX, y: ARC.CY, fx: 1, fy: 0, vx: 0, vy: 0, act: { k: act || "stand", t0: faze(act || "", -9) }, wl: { x: ARC.CX, y: ARC.CY, z: 1.5 } }, f = makeFig(o, kit, gk ? "g" : "p", i), gl = new T.Mesh(new T.PlaneGeometry(5, 4.6), new T.MeshBasicMaterial({ map: SG.gt, color: teamCol(kit), transparent: true, depthWrite: false, fog: false, opacity: 0.62 })); SG.sc.add(f.g, gl);
         if (R.helmM[hk]) R.helmM[hk].tn = tn; const q = SG.l[i] = { f, o, tn, gl, in: 0 }, live = () => SG.on && SG.l[i] === q; loadArt(kit, () => { if (live()) dress(f, o); });
-        const im = new Image(), src = db.teams[tn].abbr === "CZE" && typeof CZ_EMBLEM_SRC !== "undefined" ? CZ_EMBLEM_SRC : db.teams[tn].logo || ""; if (LG[lsrc]) return; if (/^https?:/.test(src)) im.crossOrigin = "anonymous";
-        im.onload = () => { if (!live() || !im.naturalWidth) return; try { const cv = canvas(512, Math.round(512 * im.naturalHeight / im.naturalWidth)), c = cv.getContext("2d"); c.drawImage(im, 0, 0, cv.width, cv.height); c.getImageData(0, 0, 1, 1); R.logos[i] = LG[lsrc] = cv; } catch (e) { return; } dress(f, o); const h = R.helmM[hk]; if (h) { h.logo = R.logos[i]; paintHelm(h); } }; if (src) im.src = src;
+        const im = new Image(), src = db.teams[tn].abbr === "CZE" && typeof CZ_EMBLEM_SRC !== "undefined" ? CZ_EMBLEM_SRC : db.teams[tn].logo || ""; q.ok = !!LG[lsrc] || !src; if (LG[lsrc]) return; im.onerror = () => { q.ok = true; }; if (/^https?:/.test(src)) im.crossOrigin = "anonymous";
+        im.onload = () => { q.ok = true; if (!live() || !im.naturalWidth) return; try { const cv = canvas(512, Math.round(512 * im.naturalHeight / im.naturalWidth)), c = cv.getContext("2d"); c.drawImage(im, 0, 0, cv.width, cv.height); c.getImageData(0, 0, 1, 1); R.logos[i] = LG[lsrc] = cv; } catch (e) { return; } dress(f, o); const h = R.helmM[hk]; if (h) { h.logo = R.logos[i]; paintHelm(h); } }; if (src) im.src = src;
     },
     cut(n) { SG.l.splice(n).forEach(stDrop); },
     // v = { xs: vodorovné pozice -1 až 1, h: kolik metrů se vejde na výšku, b: kde je podlaha (podíl výšky) }; navíc pro řadu hráčů: zs = o kolik metrů stojí vzadu (na nové místo přejedou plynule), ids = kdo má kde stát (jiný se do výměny nekreslí)
@@ -3415,13 +3649,13 @@ window.arc3dStage = {
         SG.l.forEach((q, i) => {
             const hw = v.h / 2 * asp, tz = v.zs ? v.zs[i] || 0 : 0, tx = (v.xs[i] || 0) * hw * (d - tz) / d, kk = v.zs ? 1 - Math.exp(-11 * dt) : 1; if (kk === 1 || q.sx === undefined || Math.abs(tx - q.sx) > hw * 1.4) { q.sx = tx; q.sz = tz; } else { q.sx += (tx - q.sx) * kk; q.sz += (tz - q.sz) * kk; }
             const vid = !v.ids || v.ids[i] === q.o.p.n; if (v.bg && vid && !q.f.g.visible) q.in = 0; q.f.g.visible = vid; q.gl.visible = vid && tz === 0 && !v.bg;
-            const x = q.sx, e = 1 - Math.pow(1 - (q.in = Math.min(1, q.in + dt / 0.55)), 3), f = q.f, o = q.o; f.ang = -Math.PI / 2 + Math.atan2(x, d) * 0.75 + 0.16 * Math.sin(SG.t * 0.45 + i * 2); f.g.position.set(x + (1 - e) * (x < 0 ? -0.9 : 0.9), 0, q.sz); f.g.rotation.set(0, f.ang, 0); o.wl.y = ARC.CY + d / S; o.wl.x = ARC.CX + x * 0.3 / S; animate(f, o, A, { swT: 0, fl: 0, fall: 0, wind: 0 }, Math.max(dt, 0.001)); q.gl.position.set(x * 1.12, 1.25, -2.2);
+            const x = q.sx, e = 1 - Math.pow(1 - (q.in = Math.min(1, q.in + dt / 0.55)), 3), f = q.f, o = q.o; f.ang = -Math.PI / 2 + Math.atan2(x, d) * 0.75 + 0.16 * Math.sin(SG.t * 0.45 + i * 2); f.g.position.set(x + (1 - e) * (x < 0 ? -0.9 : 0.9), 0, q.sz); f.g.rotation.set(0, f.ang, 0); o.wl.y = ARC.CY + d / S; o.wl.x = ARC.CX + x * 0.3 / S; if (/^post/.test(o.act.k)) { const u = SG.t - o.act.t0; o.wl.x += (puls(u, 13, 1, 2.6) - puls(u, 17, 9, 2.4)) * d * 0.55 / S; } animate(f, o, A, { swT: 0, fl: 0, fall: 0, wind: 0 }, Math.max(dt, 0.001)); q.gl.position.set(x * 1.12, 1.25, -2.2);
         });
         rn.setRenderTarget(null); rn.setScissorTest(false); rn.render(SG.sc, cam); pinProg(); cv.getContext("2d").drawImage(rn.domElement, 0, 0); return true;
     },
     close() { if (!SG.on) return; SG.on = false; SG.l.forEach(stDrop); SG.l = []; if (R.match === SG.m) R.match = null; freeHelms(); R.w = 0; }
 };
-window.arc3dDebug = R; R.getFace = getFace; R.api = { get T() { return T; }, fxAdd, makeFig, animate, seat, dropFig, tex, canvas, toWorld, toGame, preCam, S, HX, HZ, BZ, BY, BX, BI, Geo3, ring, finer, SW, UV, SH, HP, ACTS, V, smooth, damp, stOpen, pinProg, headAt, legs, torso, arm, animateHead };
+window.arc3dDebug = R; Object.assign(window, { KRIVAN, krivanFig, arcMic, bwDecalMat }); R.getFace = getFace; R.api = { get T() { return T; }, fxAdd, makeFig, animate, seat, dropFig, tex, canvas, toWorld, toGame, preCam, S, HX, HZ, BZ, BY, BX, BI, Geo3, ring, finer, SW, UV, SH, HP, ACTS, V, smooth, damp, stOpen, pinProg, headAt, legs, torso, arm, animateHead };
 })();
 
 /* #####################################################################
@@ -3742,7 +3976,7 @@ const ARC_TV_CSS = `#arc-ov.a3-cine:not(.a3) #arc-cv{opacity:1 !important;}
 .tv-root{position:absolute !important;inset:0;z-index:2;pointer-events:none;overflow:hidden;line-height:1.2;font-family:"Oswald","Arial Narrow",sans-serif;color:#fff;text-transform:uppercase;}
 .tv-root>div{position:absolute;zoom:var(--a3k,1);}
 .tv-logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:1px;white-space:nowrap;} .tv-logo:before{content:"";width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffd08a,#f97316 52%,#b93f06);box-shadow:0 0 0 2px rgba(255,255,255,.9);}
-.tv-bug{top:18px;right:18px;display:flex;align-items:stretch;font-size:18px;line-height:34px;box-shadow:0 8px 22px rgba(0,0,0,.4);opacity:0;transform:translateY(-70px);transition:transform .4s cubic-bezier(.2,.9,.3,1),opacity .25s;} .tv-bug.on{opacity:1;transform:none;} .tv-bug>*{padding:0 13px;} .tv-bug .tv-logo{background:#be123c;} .tv-bug .sc{background:rgba(5,10,22,.92);font-weight:600;} .tv-bug .sc b{color:#facc15;margin:0 6px;} .tv-bug .tm{background:#f1f5f9;color:#0b1220;font-weight:600;min-width:104px;text-align:center;}
+.tv-bug{top:18px;right:18px;display:flex;align-items:stretch;font-size:18px;line-height:34px;box-shadow:0 8px 22px rgba(0,0,0,.4);opacity:0;transform:translateY(-70px);transition:transform .4s cubic-bezier(.2,.9,.3,1),opacity .25s;} .tv-bug.on{opacity:1;transform:none;} .tv-bug>*{padding:0 13px;} .tv-bug .tv-logo{background:#be123c;} .tv-bug .tv-bw{padding:0 4px;display:flex;align-items:center;background:linear-gradient(90deg,#1d4ed8,#e11d48);} .tv-bug .tv-bw img{height:30px;width:30px;object-fit:cover;border-radius:3px;} .tv-bug .sc{background:rgba(5,10,22,.92);font-weight:600;} .tv-bug .sc b{color:#facc15;margin:0 6px;} .tv-bug .tm{background:#f1f5f9;color:#0b1220;font-weight:600;min-width:104px;text-align:center;}
 .tv-rep{top:18px;left:18px;display:none;align-items:center;gap:10px;padding:0 16px;font-size:20px;font-weight:600;line-height:38px;background:rgba(5,10,22,.9);border-left:6px solid #be123c;} .tv-rep.on{display:flex;} .tv-rep:before{content:"";width:13px;height:13px;border-radius:50%;background:#ef4444;animation:tvbl 1s steps(2,jump-none) infinite;} @keyframes tvbl{from{opacity:1;}to{opacity:.15;}}
 .tv-card{left:4%;bottom:9%;width:min(800px,92%);transform:translateX(-115%);transition:transform .55s cubic-bezier(.16,.95,.3,1);} .tv-card.on{transform:none;} .tv-card.off{transition:transform .3s cubic-bezier(.6,0,.9,.4);transform:translateX(-115%);}
 .tv-card .up{display:flex;align-items:flex-end;} .tv-card .hd{flex:0 0 178px;height:176px;position:relative;margin-right:-8px;} .tv-card .hd canvas,.tv-card .hd img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 9px rgba(0,0,0,.55));} .tv-card .rt{flex:1;min-width:0;box-shadow:0 10px 30px rgba(0,0,0,.35);}
@@ -3763,7 +3997,7 @@ function arcTvEl(t, c, x) { const e = document.createElement(t); if (c) e.classN
 function arcTvImg(src) { const i = arcTvEl("img"); i.alt = ""; i.onerror = () => i.remove(); i.src = src || ""; return i; }
 function arcTvHud(dt) {
     const A = arc, E = arcTvRoot(); if (!E) return; const small = E.r.clientWidth / (arcUiK.k || 1) < 620; if (E.sm !== small) { E.sm = small; E.r.classList.toggle("s", small); } const mk = arcTvEl, s = A.state === "tv" ? A.tvS : null, rp = A.state === "replay" && !A.best && arcTvOn() && A.rp ? A.rp : null, pre = A.state === "walk" && A.walk && A.walk.t < 0 && arcTvOn(), d3 = !!(window.arc3dOn && arc3dOn()), bug = d3 && !!(s || rp || pre), tog = (e, on) => { if (e._on !== on) { e._on = on; e.classList.toggle("on", on); } };
-    if (bug) { const ab = i => db.teams[A.teams[i]].abbr, H = A.homeTi, c = Math.max(0, Math.ceil(A.clock / ARC.PER * 900)), k = [ab(H), A.score[H], A.score[1 - H], ab(1 - H)].join("|") + A.per + c; if (E.bk !== k) { E.bk = k; E.bug.textContent = ""; const sc = mk("div", "sc"); sc.append(ab(H), mk("b", "", A.score[H] + " : " + A.score[1 - H]), ab(1 - H)); E.bug.append(mk("div", "tv-logo", TV_VSTUPY.kanal), sc, mk("div", "tm", A.per > 3 ? "PRODL." : A.per + ". TŘ  " + Math.floor(c / 60) + ":" + String(c % 60).padStart(2, "0"))); } } tog(E.bug, bug); tog(E.rep, d3 && !!rp);
+    if (bug) { const ab = i => db.teams[A.teams[i]].abbr, H = A.homeTi, c = Math.max(0, Math.ceil(A.clock / ARC.PER * 900)), k = [ab(H), A.score[H], A.score[1 - H], ab(1 - H)].join("|") + A.per + c; if (E.bk !== k) { E.bk = k; E.bug.textContent = ""; const sc = mk("div", "sc"); sc.append(ab(H), mk("b", "", A.score[H] + " : " + A.score[1 - H]), ab(1 - H)); const bw = mk("div", "tv-bw"); bw.append(arcTvImg("loga/bedrwood.webp")); E.bug.append(mk("div", "tv-logo", TV_VSTUPY.kanal), bw, sc, mk("div", "tm", A.per > 3 ? "PRODL." : A.per + ". TŘ  " + Math.floor(c / 60) + ":" + String(c % 60).padStart(2, "0"))); } } tog(E.bug, bug); tog(E.rep, d3 && !!rp);
     // karta hráče
     const cs = s && s.q ? s : null; if (E.cs !== cs) { const was = E.cs; E.cs = cs; if (!cs) { if (was) { E.card.classList.remove("on"); E.card.classList.add("off"); } } else arcTvCard(E, cs); }
     if (cs) { if (cs.t > 0.12 && cs.t < cs.d) tog2(E.card, "on"); else if (cs.t >= cs.d) { E.card.classList.remove("on"); E.card.classList.add("off"); } const n = Math.max(0, Math.floor((cs.t - 0.95) * TV_VSTUPY.pismenZaSekundu)); if (E.tn !== n && E.tp) { E.tn = n; E.tp.firstChild.nodeValue = cs.text.slice(0, n); E.tp.lastChild.textContent = cs.text.slice(n); } }
@@ -3806,7 +4040,7 @@ function arcPreStart(W) {
     if (!hero.some(s => s.bar)) hero[0].bar = true; hero.forEach(s => { if (!s.bar) s.d = 2.6; });
     const fans = ti => ({ k: "fans", d: 2.7, ti, r: Math.random(), sd: Math.random() < 0.5 ? -1 : 1 });
     arcWarmStart(W, A.T.map((T, ti) => hero.find(x => x.ti === ti && !x.q.goalie).q)); const warm = (m, ti, d) => { const l = W.wu.filter(e => e.m === m && !e.star && !e.shown), e = rnd(l.filter(e => e.ti === ti)) || rnd(l) || W.wu.find(e => !e.star && !e.shown && e.ti === ti); e.shown = 1; return { k: "warm", d, ti: e.ti, q: e.q, m: e.m, e }; };
-    const list = [{ k: "wide", d: 4.2, ti: H, title: 1, sd: Math.random() < 0.5 ? -1 : 1 }, warm("shoot", H, 3.8), der ? { k: "tifo", d: 4.4, ti: H } : fans(H), warm("groin", H, 3), hero[0], warm(rnd(["hands", "pass", "lap"]), G, 2.8), hero[1], warm("shoot", G, 3.4), warm(rnd(["lean", "lap", "pass"]), G, 2.8), { k: any[0], d: 2.4, ti: G }, hero[2]];
+    const list = [{ k: "wide", d: 4.2, ti: H, title: 1, sd: Math.random() < 0.5 ? -1 : 1 }, ...(Math.random() < 0.3 || window.__kamTest ? [{ k: "kam", d: 5.2, ti: H }] : []), warm("shoot", H, 3.8), der ? { k: "tifo", d: 4.4, ti: H } : fans(H), warm("groin", H, 3), hero[0], warm(rnd(["hands", "pass", "lap"]), G, 2.8), hero[1], warm("shoot", G, 3.4), warm(rnd(["lean", "lap", "pass"]), G, 2.8), { k: any[0], d: 2.4, ti: G }, hero[2]];
     let t = 0; list.forEach(s => { s.t = t; t += s.d; s.sd = s.sd || (Math.random() < 0.5 ? -1 : 1); }); W.pre = list; W.len = t; W.t = -t; W.si = 0; W.shot = list[0]; W.su = 0;
     arsExcite(0.6);
 }
@@ -3891,7 +4125,7 @@ function arcPreStats(q, ti) {      // čísla do lišty: v play-off z play-off, 
 function arcPreTitle(A) { const S = db.playoffStage, lg = db.teams[A.teams[A.homeTi]].league === 2 ? "1. LIGA" : "EXTRALIGA"; return S > 0 ? ["", "ČTVRTFINÁLE", "SEMIFINÁLE", "FINÁLE", "BARÁŽ O EXTRALIGU"][S] || "PLAY-OFF" : lg + "  ·  " + (db.currentRound + 1) + ". KOLO"; }
 
 /* ---------- předání poháru (jen ve 3D, po zápase, který rozhodl finále) ---------- */
-var ARC_CUP_T = [3.2, 4.9, 9.0, 11.8, 16.2];      // konce částí: stolek, kapitán jde, zvednutí, štafeta, společná fotka
+var ARC_CUP_T = [3.2, 4.9, 9.0, 11.8, 16.2, 23.4];      // konce částí: stolek, kapitán jde, zvednutí, štafeta, společná fotka, dvojice a trojice u cedule
 function arcCupWinner() {      // kdo právě získal titul: 0 / 1, jinak -1
     const A = arc; if (db.playoffStage !== 3 || A.train || A.score[0] === A.score[1]) return -1; const w = A.score[0] > A.score[1] ? 0 : 1, tn = A.teams[w];
     const pair = (db.playoffPairs || []).find(p => (p.t1 === A.h && p.t2 === A.a) || (p.t1 === A.a && p.t2 === A.h)); return pair && (pair.t1 === tn ? pair.w1 : pair.w2) + 1 >= seriesWinsNeeded() ? w : -1;
@@ -3900,14 +4134,14 @@ function arcCupStart(ti, demo) {
     const A = arc; if (ti === undefined) ti = arcCupWinner(); if (A.headless || ti < 0 || A.cupDone || !window.arc3dOn || !arc3dOn()) return false; A.cupDone = !demo;
     A.T.forEach(T => { (T.box || []).forEach(q => T.sk.push(q)); T.box = []; T.pulled = false; });
     const T = A.T[ti], O = A.T[1 - ti], cap = T.sk.find(q => q.p.cap) || T.sk.slice().sort((a, b) => b.ovr - a.ovr)[0], ex = window.arc3dTakeBench ? arc3dTakeBench(ti) : [], all = [cap, ...T.sk.filter(q => q !== cap), T.g, ...ex];
-    A.cup = { t: 0, ti, cap, all, ex, opp: [...O.sk, O.g], x: ARC.CX, y: ARC.CY + 16, ph: 0, who: null, from: null, k: 1, demo: !!demo, sec: T.g, lg: demo ? 2 : 1 };
+    A.cup = { t: 0, ti, cap, all, ex, opp: [...O.sk, O.g], x: ARC.CX, y: ARC.CY + 16, ph: 0, who: null, from: null, k: 1, demo: !!demo, sec: T.g, lg: demo ? 2 : 1 }; try { const tn = A.teams[ti]; A.cup.zc = demo ? !!window.__cupZc : (db.teams[tn].league === 1 && leagueTable(1)[0] === tn); } catch (e) { A.cup.zc = false; }      /* vyhrál i základní část: na fotce bude i druhý pohár */
     const row = all.filter(q => q !== cap); row.forEach((q, i) => { q.x = ARC.CX + (i - (row.length - 1) / 2) * 27; q.y = ARC.CY - 66 - (i % 2) * 12; }); cap.x = ARC.CX + 84; cap.y = ARC.CY - 26;
     A.cup.opp.forEach((q, i) => { q.x = ARC.CX - T.dir * 235 - (i % 2) * 14; q.y = ARC.CY - 92 + i * 32; q.fx = T.dir; q.fy = 0; q.act = null; arcAct(q, "sad"); });
     all.forEach(q => { q.vx = q.vy = 0; q.fx = 0; q.fy = 1; q.act = null; q.trk = null; q.celeb = q.cel2 = q.cel = 0; arcAct(q, "clap"); });
     const P = A.puck; P.owner = null; P.x = ARC.CX; P.y = ARC.Y1 - 30; P.vx = P.vy = 0; P.goalIn = false; A.state = "cup"; A.ctl = null; A.banner = null; A.goalCard = null; A.cele = null; arsFx("claps"); arsExcite(0.6); return true;
 }
 function arcCupStep(dt) {
-    const A = arc, C = A.cup, t0 = C.t; C.t += dt; const t = C.t, at = x => t0 < x && t >= x, [c0, c1, c2, c3, c4] = ARC_CUP_T, mine = C.ti === 0; C.cut = false;
+    const A = arc, C = A.cup, t0 = C.t; C.t += dt; const t = C.t, at = x => t0 < x && t >= x, [c0, c1, c2, c3, c4, c5] = ARC_CUP_T, mine = C.ti === 0; C.cut = false;
     if (t < c0) { C.all.forEach(q => arcFace(q, C.x, C.y + 200, dt)); arcFace(C.cap, C.x, C.y, dt); }
     else if (t < c1) {      // kapitán jde pro pohár
         C.ph = 1; arcAct(C.cap, t > c1 - 0.45 ? "hold" : "stand"); if (arcRun(C.cap, C.x, C.y - 21, 92, dt) < 5) { C.cap.vx = C.cap.vy = 0; arcFace(C.cap, C.x, C.y + 100, dt * 2); } if (t > c1 - 0.2 && !C.who) C.who = C.cap;
@@ -3917,6 +4151,17 @@ function arcCupStep(dt) {
         arcAct(C.cap, two && C.k > 0.5 ? "clap" : "lift"); arcFace(C.cap, C.x, C.y + 200, dt); C.cap.vx = C.cap.vy = 0;
         const near = C.all.filter(q => q !== C.cap && q !== C.sec); [C.sec, ...near].forEach((q, i) => { const n = near.length, a = i ? (i - (n + 1) / 2) / Math.max(1, n - 1) * 3.3 : 0, r = i % 2 ? 46 : 64, tx = i ? C.x - Math.sin(a) * r : C.x + 29, ty = i ? C.y - 24 - Math.cos(a) * r * 0.85 : C.y - 20;
             if (arcRun(q, tx, ty, 150 + i * 4, dt) < 5) { q.vx = q.vy = 0; if (q === C.sec) arcFace(q, C.x + 29, C.y + 200, dt); else arcFace(q, C.x, C.y - 10, dt); arcAct(q, q === C.who ? "lift" : i % 3 === 2 ? "clap" : "cheer"); } else arcAct(q, null); });
+    } else if (t >= c4) {      // fotky u malé cedule mistrů: kapitán s brankářem a poháry, pak trojice a dvojice spoluhráčů
+        const seg = (c5 - c4) / 3, gi = Math.min(2, Math.floor((t - c4) / seg));
+        if (C.ph !== 5 || C.gi !== gi) {
+            if (!C.grp) { const r = C.all.filter(q => q !== C.cap && q !== C.sec).sort((a, b) => arcWHash(a.p.n + "foto") - arcWHash(b.p.n + "foto")); C.grp = [[r[0], C.cap, C.sec], r.slice(1, 4), r.slice(4, 6)].map(g => g.filter(Boolean)); if (C.grp[2].length < 2) C.grp[2] = [r[0] || C.cap, C.cap]; }
+            C.ph = 5; C.gi = gi; C.cut = true; C.from = null; C.k = 1; const g = C.grp[gi], n = g.length; C.who = C.who2 = null;      /* poháry stojí na zemi před cedulí */
+            C.all.forEach((q, i) => { if (g.includes(q)) return; q.x = C.x + (i % 2 ? 1 : -1) * (150 + i * 9); q.y = C.y + 30; q.vx = q.vy = 0; q.fx = 0; q.fy = 1; q.act = null; arcAct(q, "clap"); });
+            g.forEach((q, i) => { const m = i - (n - 1) / 2, mid = n === 3 && i === 1; q.x = C.x + m * 17; q.y = C.y + 3 - (mid ? 2 : 0); q.vx = q.vy = 0; q.fx = -m * 0.18; q.fy = 1; q.act = null; arcAct(q, q.goalie ? "stand" : mid ? "objim" : "medaile"); });      /* brankář stojí normálně, ne v brankářském postoji */
+        }
+        const k = (t - c4) - gi * seg; [0.9, 1.7].forEach(x => { if (t0 - c4 - gi * seg < x && k >= x) { C.shot = t; arsFx("ding", 1); } });      /* blesk fotoaparátu */
+        if (t >= c5) arcCupEnd();
+        return;
     } else {      // týmová fotka: střih, všichni už stojí na místech
         if (C.ph !== 4) { C.ph = 4; C.cut = true; C.who = C.cap; C.from = null; C.k = 1; const rest = C.all.filter(q => q !== C.cap && q !== C.sec), n = rest.length, nf = Math.min(4, Math.floor(n / 2)), fr = rest.slice(0, nf), bk = rest.slice(nf), put = (q, x, y, k) => { q.x = C.x + x; q.y = C.y + y; q.vx = q.vy = 0; q.fx = -x / 260; q.fy = 1; q.act = null; arcAct(q, k); };
             put(C.cap, 0, -34, "lift"); bk.forEach((q, i) => { const s = i % 2 ? 1 : -1, m = (i >> 1) + 1; put(q, s * m * 19, -34 - (m % 2) * 2, "arms"); }); put(C.sec, 0, 0, "down"); fr.forEach((q, i) => { const s = i % 2 ? 1 : -1, m = (i >> 1) + 1; put(q, s * (12 + m * 19), -4, "kneel"); }); C.n = Math.max(bk.length / 2 * 19 + 14, 50); }
@@ -4242,6 +4487,7 @@ function mmEndless() { db.modeLen = 0; save(); render(); }
 {
     const e = document.createElement("style"); e.textContent = `
     html.mm-on,html.mm-on body{overflow:hidden !important;} #mm{position:fixed;inset:0;z-index:99000;background:radial-gradient(ellipse at 70% 30%,#12305f,#060b18 70%);color:#f1f5f9;font-family:"Oswald","Arial Narrow",sans-serif;line-height:1.25;overflow:hidden;user-select:none;-webkit-user-select:none;}
+    #mm.nc>canvas{opacity:0 !important;} #mm.nc .as-pa,#mm.nc .as-k,#mm.nc .as-b,#mm.nc .as-tip{visibility:hidden;} .mm-nc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:380px;max-width:80%;text-align:center;} .mm-nc>b{font:400 46px/1.1 "Bebas Neue",Oswald,sans-serif;letter-spacing:1px;} .mm-nc .b{height:10px;margin:16px 0 12px;border-radius:5px;overflow:hidden;background:rgba(148,178,230,.2);} .mm-nc .b i{display:block;width:6%;height:100%;border-radius:5px;background:#fbbf24;transition:width .35s;} #mm .mm-nc small{font-size:18px;}
     #mm canvas{position:absolute;inset:0;width:100%;height:100%;} #mm-in{position:absolute;left:0;top:0;overflow:auto;box-sizing:border-box;scrollbar-width:thin;}
     #mm button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;} #mm [data-f]{outline:3px solid transparent;outline-offset:2px;transition:outline-color .12s,transform .12s,background .12s;} #mm .fo{outline-color:#fbbf24;}
     #mm h1{font:400 68px/1 "Bebas Neue","Oswald",Impact,sans-serif;letter-spacing:2px;margin:0;text-transform:uppercase;} #mm small{color:#94a3b8;font-size:15px;}
@@ -4263,7 +4509,7 @@ function mmEndless() { db.modeLen = 0; save(); render(); }
     .mv-x{padding:3px 12px !important;border-radius:7px;background:rgba(226,232,240,.9) !important;color:#0b1220 !important;font-size:14px;font-weight:600;text-shadow:none;} .mv-nm{display:flex;align-items:stretch;height:88px;background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.05));} .mv.l .mv-nm{flex-direction:row-reverse;background:linear-gradient(270deg,rgba(255,255,255,.22),rgba(255,255,255,.05));} .mv.off .mv-nm{background:none !important;} .mv-nm>b{display:flex;align-items:center;padding:4px 14px 0;font:400 var(--f)/.95 "Bebas Neue",Oswald,sans-serif;white-space:nowrap;text-transform:uppercase;} .mv.off .mv-nm>b{padding-left:0;padding-right:0;}
     .mv-ar{display:flex;flex-direction:column;width:42px;background:#f1f5f9;} .mv-ar button{flex:1;color:#0b1220 !important;font-size:17px !important;text-shadow:none;outline-offset:-3px !important;} .mv-ar .fo{background:#fbbf24 !important;} .mv-st{display:flex;align-items:stretch;font-size:18px;font-weight:600;line-height:30px;background:rgba(148,163,184,.28);} .mv.r .mv-st{flex-direction:row-reverse;} .mv-st b{padding:0 12px;background:#f1f5f9;color:#0b1220;font-weight:700;text-shadow:none;} .mv-st span{padding:0 12px;white-space:nowrap;}
     .mv-c{position:absolute;left:50%;top:92px;width:310px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;} .mv-c>i{writing-mode:vertical-rl;transform:rotate(180deg);font:600 25px/1 Oswald,sans-serif;font-style:normal;letter-spacing:2px;} .mv-c>u{width:52px;height:8px;margin:52px 0 40px;background:#fff;} .mv-c>b{display:flex;align-items:center;gap:10px;width:100%;font-size:20px;font-weight:600;white-space:nowrap;text-shadow:0 2px 8px #000;} .mv-c>b:before,.mv-c>b:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.55);}
-    .mv-pads{display:grid;grid-template-columns:1fr 1fr;width:270px;margin-top:12px;} .mv-pads button{position:relative;padding:8px 2px 6px !important;border-radius:12px;font-size:16px;font-weight:600;text-shadow:0 2px 6px #000;} .mv-pads svg{overflow:visible;stroke:#05080d;stroke-width:2.500;paint-order:stroke;display:block;width:80px;height:55px;margin:0 auto 2px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7));} #mm .mv-pads .p1{color:#fbbf24;} #mm .mv-pads .p2{color:#38bdf8;} #mm .mv-pads .ai{color:#94a3b8;} .mv-pads .ai svg{opacity:.55;scale:.8;} .mv-pads .mvL:before,.mv-pads .mvR:before{position:absolute;top:2px;font:400 46px/50px Oswald,sans-serif;color:#fff;animation:mvch .8s ease-in-out infinite alternate;} .mv-pads .mvL:before{content:"‹";left:2px;} .mv-pads .mvR:before{content:"›";right:2px;} @keyframes mvch{to{opacity:.35;}} .mv-pads .sL{animation:mvsl .2s ease-out;} .mv-pads .sR{animation:mvsr .2s ease-out;} @keyframes mvsl{from{transform:translateX(120px);}} @keyframes mvsr{from{transform:translateX(-120px);}}
+    .mv-pads{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;row-gap:4px;width:300px;margin-top:10px;}.mv-pads .mvt{grid-column:1/-1;height:2px;margin:0 6px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 15%,rgba(255,255,255,.16) 85%,transparent);pointer-events:none;}.mv-pads>button{justify-self:center;z-index:1;} .mv-pads .mvc{display:flex;justify-content:center;min-width:64px;min-height:62px;} .mv-pads .mvc.m{gap:4px;} .mv-pads button{position:relative;padding:6px 8px 5px !important;border-radius:10px;font-size:13px;white-space:nowrap;font-weight:600;text-shadow:0 2px 6px #000;} .mv-pads svg{overflow:visible;stroke:#05080d;stroke-width:2.500;paint-order:stroke;display:block;width:52px;height:36px;margin:0 auto 2px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7));} #mm .mv-pads .p1{color:#fbbf24;} #mm .mv-pads .p2{color:#38bdf8;} #mm .mv-pads .ai{color:#94a3b8;} .mv-pads .ai svg{opacity:.55;scale:.8;} .mv-pads .mvL:before,.mv-pads .mvR:before,.mv-pads .mvB:before,.mv-pads .mvB:after{position:absolute;top:2px;font:400 32px/36px Oswald,sans-serif;color:#fff;animation:mvch .8s ease-in-out infinite alternate;} .mv-pads .mvL:before{content:"‹";left:-6px;} .mv-pads .mvR:before{content:"›";right:-6px;} .mv-pads .mvB:before{content:"‹";left:-10px;} .mv-pads .mvB:after{content:"›";right:-10px;} .mv-pads .mvX{animation:mvx .3s ease-out;} @keyframes mvx{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}} @keyframes mvch{to{opacity:.35;}} .mv-pads .sL{animation:mvsl .2s ease-out;} .mv-pads .sR{animation:mvsr .2s ease-out;} @keyframes mvsl{from{transform:translateX(120px);}} @keyframes mvsr{from{transform:translateX(-120px);}}
     .mv-key{position:absolute;left:50%;bottom:20px;width:330px;transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;gap:8px;} .mv-key button{display:flex;align-items:center;gap:9px;padding:8px 10px !important;border-radius:9px;background:rgba(15,23,42,.8) !important;font-size:16px;} .mv-key kbd{min-width:26px;padding:0 5px;box-sizing:border-box;border-radius:7px;background:#f1f5f9;color:#0b1220;font:700 14px/26px Oswald,sans-serif;text-align:center;white-space:nowrap;} .mv-key .a kbd{background:#22c55e;} .mv-key .mm-hint{grid-column:1/-1;}
     .mm-bot.v{left:50%;right:auto;width:340px;transform:translateX(-50%);bottom:18px;flex-direction:column;align-items:stretch;gap:8px;} .mm-bot.v>*{animation:mvup .34s cubic-bezier(.2,1.500,.4,1) backwards;} .mm-bot.v>:nth-child(2){animation-delay:.06s;} .mm-bot.v>:nth-child(3){animation-delay:.12s;} @keyframes mvup{from{opacity:0;transform:translateY(90px);}} .mm-bot.v.lock{display:none;} .mm-bot.v .mm-go{width:auto;height:74px;flex:none;} .mm-bot.v .mm-opt{width:auto;} .mm-bot.v .mm-b{padding:6px 20px !important;font-size:19px;} .mm-bot.v .mm-hint,.mv-key .mm-hint{flex:none;text-align:center;font-size:14px;color:#cbd5e1;text-shadow:0 1px 4px #000;}
     .mv .mv-st{font-size:27px;line-height:46px;} .mv .mv-st>b{padding:0 16px;font-size:22px;} .mv-st .rs{display:flex;} .mv-st .r{position:relative;padding:0 14px;white-space:nowrap;} .mv-st .r+.r:before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:2px;background:rgba(255,255,255,.5);} .mv-st .r.up:before,.mv-st .r.up+.r:before{display:none;} .mv-st .r.up{background:var(--u);color:var(--i);font-weight:700;text-shadow:none;animation:mvup2 .4s ease-out;} @keyframes mvup2{50%{transform:scale(1.1);}}
@@ -4301,12 +4547,12 @@ function mmSnd(n, ok) { try { if (_arsCtx || MM.touched) { const c = arsCtx(); a
 function mmNote(x, ok) { const s = MM.on ? MM.in : document.body; document.querySelectorAll(".mm-note").forEach(o => o.remove()); if (!s) return; const n = mmE("div", "mm-note" + (ok ? " ok" : ""), x); s.append(n); setTimeout(() => n.remove(), 4500); }
 function mmFoc(e, m) { if (MM.foc === e) return; if (MM.foc) MM.foc.classList.remove("fo"); MM.foc = e; if (e) { e.classList.add("fo"); if (!m) e.scrollIntoView({ block: "nearest" }); } if (MM.onFoc) MM.onFoc(e); }
 function mmMove(dx, dy) {
-    if (MM.nav && MM.nav(dx, dy)) return;
+    if (MM.nc) return; if (MM.nav && MM.nav(dx, dy)) return;
     const l = [...MM.in.querySelectorAll("[data-f]")].filter(e => e.offsetParent), f = MM.foc && MM.foc.isConnected ? MM.foc : null; if (!l.length) return; if (!f) { mmFoc(l[0]); return; } if (dx && f._adj) { f._adj(dx); return; }
     const c = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2]; }, a = c(f); let best = null, bd = 1e9;
     l.forEach(e => { if (e === f) return; const b = c(e), x = b[0] - a[0], y = b[1] - a[1], p = dx ? x * dx : y * dy, o = dx ? Math.max(0, Math.abs(y) - a[3] - b[3] + 4) : Math.max(0, Math.abs(x) - a[2] - b[2] + 4), o2 = dx ? Math.abs(y) : Math.abs(x); if (p < 8 || (MM.scr === "home" && ((dx && o > 4) || p < (dx ? Math.max(a[2], b[2]) : Math.max(a[3], b[3]))))) return; const d = p + o * 3 + o2 * 0.3 + (dx && o > 4 ? 1e4 : 0); if (d < bd) { bd = d; best = e; } }); if (best) { mmFoc(best); mmSnd("pass"); }
 }
-function mmOkay() { if (MM.yes && MM.yes()) return; const f = MM.foc; if (!f || !f.isConnected) { mmMove(0, 1); return; } if (f._adj) f._adj(1); else f.click(); }
+function mmOkay() { if (MM.nc) return; if (MM.yes && MM.yes()) return; const f = MM.foc; if (!f || !f.isConnected) { mmMove(0, 1); return; } if (f._adj) f._adj(1); else f.click(); }
 function mmEsc() { if (MM.no && MM.no()) return; if (MM.back) MM.back(); }
 
 /* ---------- otevření, zavření a smyčka ---------- */
@@ -4319,14 +4565,26 @@ function mmOpen(scr) {
 }
 function mmClose() { MM.on = false; MM.zav = performance.now(); if (!arc) mmXtra(0); document.documentElement.classList.remove("mm-on"); if (MM.el) MM.el.style.display = "none"; const o = document.getElementById("bap-ov"); if (o) o.style.display = ""; if (window.arc3dStage && !arc) arc3dStage.close(); MM.st = []; MM.stK = ""; }
 function mmFit() { if (!MM.el) return; const pt = innerWidth < innerHeight, k = MM.scr === "home" ? menuMeritko(pt) : Math.max(0.2, (pt ? innerWidth / 620 : Math.min(innerWidth / 1440, innerHeight / 810)) * (MM.scr === "pick" || MM.scr === "kar" || MM.scr === "psl" || MM.scr === "ones" ? Math.min(1, uiMult()) : uiMult())); MM.el.classList.toggle("pt", pt); MM.in.style.zoom = k; MM.in.style.width = innerWidth / k + "px"; MM.in.style.height = innerHeight / k + "px"; if (MM.view) MM.xs = MM.view(pt); }
-function mmStage(list, view) { MM.st = list; MM.view = view; MM.xs = view(innerWidth < innerHeight); MM.cv.style.opacity = list.length ? 1 : 0; }
-function mmShow(scr, back) { MM.scr = scr; MM.back = back; MM.in.textContent = ""; MM.in.scrollTop = 0; MM.foc = null; MM.p2 = null; MM.tab = null; MM.start = null; MM.onFoc = null; MM.nav = MM.yes = MM.no = MM.k2 = MM.swap = MM.py = MM.padCh = MM.gp = MM.kv = null; }
+function mmStage(list, view, vsichni) {      // vsichni = koho připravit předem, aby se při listování nečekalo
+    MM.st = list; MM.view = view; MM.xs = view(innerWidth < innerHeight); MM.cv.style.opacity = list.length ? 1 : 0; const g = window.arc3dStage; if (!MM.xs.ids || !g || !g.can()) return;
+    const l = [...new Set([...list.map(s => s.p), ...(vsichni || [])])]; if (MM.ncS) { if (g.ready()) g.hotN(l); return; } MM.ncS = 1;
+    const e = mmE("div", "mm-nc"), b = mmE("div", "b"), i = mmE("i"), n = mmE("small", "", "Chvilku strpení"); b.append(i); e.append(mmE("b", "", "Hráči nastupují"), b, n); MM.in.append(e); MM.el.classList.add("nc"); MM.nc = { l, i, n, e, t0: 0 };
+}
+// u výběru týmu se hráči začnou chystat, jakmile se na týmu chvíli zůstane
+function mmChystej(t) { clearTimeout(MM.chT); const s = MM.scr; MM.chT = setTimeout(() => { const g = window.arc3dStage; if (MM.on && MM.scr === s && !arc && g && g.can()) { if (g.ready()) g.hotN(mmSk(t)); else { g.load(); mmChystej(t); } } }, 600); }
+// načítací obrazovka výběru hráčů: tabulka a šipky se ukážou, až když jsou na místě všichni i s obličeji, dresy a logy (nejdéle po 25 s)
+function mmNcKonec() { if (!MM.nc) return; MM.nc.e.remove(); MM.nc = null; MM.el.classList.remove("nc"); }
+function mmNcKrok(g, ts) {
+    const q = MM.nc; if (!q) return; if (!g || !g.can()) { mmNcKonec(); return; } q.t0 = q.t0 || ts; const k = g.ready() ? g.hotN(q.l) : 0, N = q.l.length, vse = k === N && MM.stK && MM.stK === MM.stW && g.done();
+    if (k !== q.k) { q.k = k; q.i.style.width = 6 + 94 * k / N + "%"; if (g.ready()) q.n.textContent = k + " z " + N; } if (vse || ts - q.t0 > 25000) { mmNcKonec(); g.again(); }
+}
+function mmShow(scr, back) { mmNcKonec(); MM.ncS = 0; MM.scr = scr; MM.back = back; MM.in.textContent = ""; MM.in.scrollTop = 0; MM.foc = null; MM.p2 = null; MM.tab = null; MM.start = null; MM.onFoc = null; MM.nav = MM.yes = MM.no = MM.k2 = MM.swap = MM.py = MM.padCh = MM.gp = MM.kv = null; }
 function mmLoop(ts) {
     if (!MM.on) return; requestAnimationFrame(mmLoop); const dt = MM.last ? (ts - MM.last) / 1000 : 0.016; MM.last = ts; if (arc) { MM.hid = 1; return; } if (MM.hid) { MM.hid = 0; MM.stK = ""; MM.pf = null; }
     const g = window.arc3dStage; if (g && MM.st.length && g.can() && !document.hidden) {
         if (!g.ready()) { if (!MM.ld) { MM.ld = 1; setTimeout(() => g.load(), 250); } } else try { const k = MM.st.map(s => s.t + "|" + s.p.n + "|" + (s.a || "")).join("§"); if (k !== MM.stW) { MM.stW = k; MM.stT = ts; } if (k !== MM.stK && (!MM.stK || ts - MM.stT > 160) && (g.hot(MM.st) || ts - MM.stT > 1500)) { /* při rychlém listování se postava staví až po zastavení */ MM.st.forEach((s, i) => g.set(i, s.t, s.p, s.a)); g.cut(MM.st.length); MM.stK = k; } g.frame(MM.cv, dt, MM.xs); MM.el.classList.add("d3"); } catch (e) { if (!MM.er) console.error("[nabídka]", e); MM.er = 1; }
     }
-    MM.in.querySelectorAll(".mv-fog").forEach(e => { const b = e.classList.contains("b"), w = b ? 1350 : 900, h = b ? 900 : 600, t = ts / 1000, x = (b ? w - t * 24 % w : t * 42 % w), y = h - t * (b ? 17 : 11) % h; e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`; });      // dým: dvě vrstvy plují proti sobě a pomalu stoupají, posun o celý vzor není vidět
+    mmNcKrok(g, ts); MM.in.querySelectorAll(".mv-fog").forEach(e => { const b = e.classList.contains("b"), w = b ? 1350 : 900, h = b ? 900 : 600, t = ts / 1000, x = (b ? w - t * 24 % w : t * 42 % w), y = h - t * (b ? 17 : 11) % h; e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`; });      // dým: dvě vrstvy plují proti sobě a pomalu stoupají, posun o celý vzor není vidět
     MM.in.querySelectorAll(".mm-ph").forEach(i => { i.style.display = MM.el.classList.contains("d3") && g && g.can() ? "none" : ""; }); mmPad(ts);
 }
 function mmPad(ts) {
@@ -4336,7 +4594,7 @@ function mmPad(ts) {
         if (f.z) { if (!d && !Object.values(h).some(Boolean)) f.z = 0; return; }       // nejdřív pustit tlačítka z minulé obrazovky
         let go = d && d !== f.d; if (d && d === f.d && ts > f.rep) { go = true; f.rep = ts + 130; } else if (go) f.rep = ts + 420; f.d = d; const hit = k => h[k] && !f[k], any = {}; "abxylrs".split("").forEach(k => { any[k] = hit(k); }); Object.assign(f, h); if (any.a || go) MM.touched = 1; MM.dev = gp.index; if (MM.gp && (go || Object.values(any).some(Boolean)) && !MM.gp(gp.index)) return;
         if (i && MM.p2) { MM.p2(go ? d : "", any); return; }
-        if (go) mmMove(d === "l" ? -1 : d === "r" ? 1 : 0, d === "u" ? -1 : d === "d" ? 1 : 0); if (any.a) mmOkay(); else if (any.b) mmEsc(); else if (any.s && MM.start) MM.start(); else if (any.x && MM.swap) MM.swap(); else if (any.y && MM.py) MM.py(); else if ((any.l || any.r) && MM.tab) MM.tab(any.l ? -1 : 1);
+        if (go) mmMove(d === "l" ? -1 : d === "r" ? 1 : 0, d === "u" ? -1 : d === "d" ? 1 : 0); if (any.a) mmOkay(); else if (any.b) mmEsc(); else if (any.s && MM.start) { if (!MM.nc) MM.start(); } else if (any.x && MM.swap) MM.swap(); else if (any.y && MM.py) MM.py(); else if ((any.l || any.r) && MM.tab) MM.tab(any.l ? -1 : 1);
     }); MM.dev = -1;      // MM.dev = čím se právě ovládá nabídka: číslo ovladače, -1 klávesnice nebo myš; MM.gp = smí tenhle ovladač?
 }
 window.addEventListener("keydown", e => {
@@ -4453,35 +4711,45 @@ function mmPick(kind) {
         const n1 = mmE("b", "", h.t); n1.style.setProperty("--f", Math.max(32, Math.min(76, 1020 / h.t.length)) + "px"); ar.append(mmB("", "▲", () => team(i, -1)), mmB("", "▼", () => team(i, 1))); nm.append(n1, ar);
         AV[i] = [av("F"), av("D"), Math.max(0, ...r.filter(x => x.p === "G").map(x => Math.round(x.ovr)))]; st.append(mmE("b", "", i ? "HOSTÉ" : "DOMÁCÍ")); { const z = ["ÚTO", "OBR", "BRA"].map((x, k) => mmE("div", "r", x + " " + AV[i][k])), o = mmE("div", "rs"); o.append(...z); st.append(o); } inf.append(lig, nm, st); e.append(lg, top, inf); cmp();
         if (fx) { const w = mmE("div", "mv-sw" + (fx === 2 ? " rev" : "")); w.append(mmE("i"), mmE("i"), mmE("i")); pan.append(w); e.append(mmE("div", "mv-tx", fx === 1 ? "Týmy navíc" : "Ligové týmy")); setTimeout(() => { if (w.isConnected) { w.remove(); e.querySelector(".mv-tx").remove(); e.classList.remove("x"); } }, 1400); } if (f >= 0) mmFoc(e.querySelectorAll("[data-f]")[f]);    };
-    const to = p => { if (C.p1 === p) return; C.p1 = p; if (!co) ph[1] = 0; sides(); }, swap = () => to(1 - C.p1), two = () => { C.two = !C.two; if (!co) ph[1] = op = 0; sides(); opts(); };
-    const yes = k => { if (!k && opp()) op = 1; else { ph[k] = 1; if (!k && !co) op = 0; } sides(); if (!k) mmFoc(opp() ? null : G); mmSnd("pass", 1); };
+    // mid[k]: ovladač hráče k stojí uprostřed (strana nevybraná). Na obsazenou stranu se nedá skočit, jen na volnou nebo zpět doprostřed.
+    const mid = [!co, !co], kde = k => mid[k] ? -1 : k ? 1 - C.p1 : C.p1; let bum = -1; const bump = k => { bum = k; sides(); bum = -1; };
+    const mv = (k, dx) => { const s = dx < 0 ? 1 : 0, o = 1 - k; if (!mid[k]) { if (kde(k) !== s) { mid[k] = true; ph[k] = 0; if (!k) op = 0; sides(); mmSnd("pass"); } return; } if (C.two && !mid[o] && kde(o) === s) { bump(k); return; } mid[k] = false; C.p1 = k ? 1 - s : s; sides(); mmSnd("pass"); };
+    const to = p => { if (C.p1 === p) return; C.p1 = p; if (!co) ph[1] = 0; sides(); }, swap = () => { if (co) return to(1 - C.p1); if (ph[0]) return; if (mid[0]) { const s = C.two && !mid[1] ? 1 - kde(1) : C.p1; mv(0, s ? -1 : 1); return; } if (C.two && !mid[1]) { bump(0); return; } C.p1 = 1 - C.p1; sides(); }, two = () => { C.two = !C.two; if (!co) { ph[1] = op = 0; mid[1] = true; } sides(); opts(); };
+    const yes = k => { if (!co && mid[k]) { bump(k); return; } if (!k && opp()) op = 1; else { ph[k] = 1; if (!k && !co) op = 0; } sides(); if (!k) mmFoc(opp() ? null : G); mmSnd("pass", 1); };
     MM.hint = () => {
         const k = MM.pn || 0, w = C.two && !ph[1]; if (co) return "Žlutý ovladač: změníš stranu. Šedý ovladač: přidáš 2. hráče";
-        if (!ph[0]) return w && k < 2 ? "2. hráč: šipky nahoru a dolů, Enter, pravý Shift týmy navíc" : "";
-        if (w) return k > 1 ? "2. hráč vybírá tým: páka nahoru a dolů, A potvrdit, X týmy navíc" : "2. hráč vybírá tým: šipky nahoru a dolů, Enter potvrdit, pravý Shift týmy navíc";
+        if (!ph[0]) return w && k < 2 ? "2. hráč: šipky ◄ ► strana, ▲ ▼ tým, Enter, pravý Shift týmy navíc" : mid[0] ? (k ? "Pákou" : "Šipkami") + " doleva nebo doprava si vyber stranu" : "";
+        if (w) return k > 1 ? "2. hráč: páka do stran strana, nahoru a dolů tým, A potvrdit, X týmy navíc" : "2. hráč: šipky ◄ ► strana, ▲ ▼ tým, Enter potvrdit, pravý Shift týmy navíc";
         if (C.two) return "Oba týmy jsou potvrzené. Můžete hrát."; return (opp() ? "Teď vyber soupeře" : (k ? "B" : "Esc") + " tě vrátí k výběru soupeře") + (k > 1 ? ", druhý hráč se připojí tlačítkem A" : "");
     };
     const pad = (c, x, k, fn) => { const b = mmB(c, "", fn); b.dataset.k = k; b.innerHTML = '<svg viewBox="0 0 76 52" fill="currentColor"><path fill-rule="evenodd" d="M20 4c4 0 5 3 9 3h18c4 0 5-3 9-3 9 0 14 10 17 25 2 12 0 20-7 20-7 0-10-13-17-13H27C20 36 17 49 10 49 3 49 1 41 3 29 6 14 11 4 20 4ZM19 12v4h-4v5h4v4h5v-4h4v-5h-4v-4ZM55 10a3 3 0 1 0 .01 0ZM55 21a3 3 0 1 0 .01 0ZM49 15.500a3 3 0 1 0 .01 0ZM61 15.500a3 3 0 1 0 .01 0Z"/></svg>'; b.append(x); return b; };
-    let was = C.p1; const key = (c, k, x, fn) => { const b = mmB(c, "", fn); b.append(mmE("kbd", "", k), x); return b; };
+    const was = []; const key = (c, k, x, fn) => { const b = mmB(c, "", fn); b.append(mmE("kbd", "", k), x); return b; };
     const sides = () => {       // ovladač stojí na straně svého týmu; dokud není tým potvrzený, svítí jen strana hráče a tlačítka jsou schovaná
-        const f = MM.foc && side.contains(MM.foc) ? MM.foc.dataset.k : "", w = mmE("div", "mv-pads"), ok = k => !co && ph[k] ? " ✓" : "", a = pad("p1" + (ph[0] ? "" : C.p1 ? " mvR" : " mvL") + (was !== C.p1 ? C.p1 ? " sL" : " sR" : ""), "1. hráč" + ok(0), "a", swap), b = pad(C.two ? "p2" : "ai", C.two ? "2. hráč" + ok(1) : "Počítač", "b", two); was = C.p1;
-        side.textContent = ""; w.append(...(C.p1 ? [a, b] : [b, a])); side.append(mmE("i", "", "VERSUS"), mmE("u"), mmE("b", "", !ph[0] ? "VYBRAT STRANU" : opp() ? "VYBRAT SOUPEŘE" : C.two && !ph[1] ? "ČEKÁ SE NA 2. HRÁČE" : "PŘIPRAVENO"), w); hint.dataset.hint = ""; hint.textContent = MM.hint();
-        [0, 1].forEach(i => H[i].classList.toggle("off", !ph[0] && !C.two && i !== C.p1)); const o = opp(), ch = !ph[0] || o, kdo = () => opp() ? 1 - C.p1 : C.p1; bot.classList.toggle("lock", ch); keys.style.display = ch ? "" : "none"; const g = MM.pn > 0; keys.textContent = ""; keys.append(o ? key("", g ? "B" : "Esc", "Zpět", () => MM.no()) : key("", g || !C.two ? "◄ ►" : "A D", "Strana", swap), key("", g || !C.two ? "▲ ▼" : "W S", o ? "Soupeř" : "Tým", () => team(kdo(), 1)), key("a", g ? "A" : C.two ? "Mezera" : "Enter", "Potvrdit", () => yes(0)), key("", "X", "Týmy navíc", () => extra(kdo()))); if (ch) keys.append(hint); else bot.append(hint); if (f) mmFoc(side.querySelector('[data-k="' + f + '"]'));
+        const f = MM.foc && side.contains(MM.foc) ? MM.foc.dataset.k : "", w = mmE("div", "mv-pads"), ok = k => !co && ph[k] ? " ✓" : "", sip = (k, z) => co || ph[k] || (k && !C.two) ? "" : z === 1 ? " mvR" : z === 0 ? " mvL" : " mvB", z0 = kde(0), z1 = C.two ? kde(1) : mid[0] ? -1 : 1 - C.p1, kl = (k, z) => { const p = was[k]; was[k] = z; return p === undefined || p === z ? "" : (z === 1 || (z === -1 && p === 0)) ? " sL" : " sR"; };
+        const a = pad("p1" + sip(0, z0) + kl(0, z0) + (bum === 0 ? " mvX" : ""), "1. hráč" + ok(0), "a", swap), b = pad((C.two ? "p2" : "ai") + sip(1, z1) + kl(1, z1) + (bum === 1 ? " mvX" : ""), C.two ? "2. hráč" + ok(1) : "Počítač", "b", two), col = [mmE("div", "mvc"), mmE("div", "mvc m"), mmE("div", "mvc")], ci = z => z === 1 ? 0 : z === 0 ? 2 : 1;
+        side.textContent = ""; [[a, z0], [b, z1]].forEach(([q, z], r) => { const t = mmE("div", "mvt"); t.style.gridRow = q.style.gridRow = String(r + 1); q.style.gridColumn = String(ci(z) + 1); w.append(t, q); }); /* jako v NHL: každý ovladač má svůj řádek a jezdí po něm doleva (hosté), doprava (domácí) nebo stojí uprostřed */ side.append(mmE("i", "", "VERSUS"), mmE("u"), mmE("b", "", !ph[0] ? "VYBRAT STRANU" : opp() ? "VYBRAT SOUPEŘE" : C.two && !ph[1] ? "ČEKÁ SE NA 2. HRÁČE" : "PŘIPRAVENO"), w); hint.dataset.hint = ""; hint.textContent = MM.hint();
+        [0, 1].forEach(i => H[i].classList.toggle("off", !co && (C.two ? !(ph[0] && ph[1]) && kde(0) !== i && kde(1) !== i : !ph[0] && kde(0) !== i))); const o = opp(), ch = !ph[0] || o, kdo = () => opp() ? 1 - C.p1 : C.p1; bot.classList.toggle("lock", ch); keys.style.display = ch ? "" : "none"; const g = MM.pn > 0; keys.textContent = ""; keys.append(o ? key("", g ? "B" : "Esc", "Zpět", () => MM.no()) : key("", g || !C.two ? "◄ ►" : "A D", "Strana", swap), key("", g || !C.two ? "▲ ▼" : "W S", o ? "Soupeř" : "Tým", () => team(kdo(), 1)), key("a", g ? "A" : C.two ? "Mezera" : "Enter", "Potvrdit", () => yes(0)), key("", "X", "Týmy navíc", () => extra(kdo()))); if (ch) keys.append(hint); else bot.append(hint); if (f) mmFoc(side.querySelector('[data-k="' + f + '"]'));
     };
     const opts = () => { opt.textContent = ""; if (so) opt.append(mmRow("Počet sérií", () => C.n, d => { const l = [3, 5, 10]; C.n = l[(l.indexOf(C.n) + d + 3) % 3]; })); if (!C.two) opt.append(mmRow("Obtížnost", () => ["lehká", "normální", "těžká"][mmDiff()], d => { db.arcDiff = (mmDiff() + d + 3) % 3; save(); })); if (!so) opt.append(mmB("mm-b", "Náhodné týmy", () => { const a = mmRnd(n), b = mmRnd(n.filter(t => t !== a)); C.s = [{ t: a }, { t: b }]; half(0); half(1); })); };
     const go = () => { if (C.two && !ph[1]) { mmNote("2. hráč ještě nepotvrdil svůj tým"); return; } mmPut("hk_pick", { s: C.s.map(h => ({ t: h.t })), p1: C.p1, two: C.two, n: C.n }); mmPlay({ mode: kind, home: C.s[0].t, away: C.s[1].t, p1: C.p1, two: !!C.two, n: C.n }); }; const G = mmB("mm-go", "Hrát", go);
     half(0); half(1); bot.append(G, opt); sides(); opts(); mmStage([], () => ({ xs: [] })); 
-    MM.padCh = sides; MM.nav = (dx, dy) => { if (opp()) { if (dy) { team(1 - C.p1, dy); mmSnd("pass"); } return true; } if (ph[0]) return false; if (dx) to(dx < 0 ? 1 : 0); else team(C.p1, dy); mmSnd("pass"); return true; };      // hosté jsou vlevo, domácí vpravo
+    MM.padCh = sides; MM.nav = (dx, dy) => { if (opp()) { if (dy) { team(1 - C.p1, dy); mmSnd("pass"); } return true; } if (ph[0]) return false; if (dx) { if (co) { to(dx < 0 ? 1 : 0); mmSnd("pass"); } else mv(0, dx); } else if (!mid[0]) { team(C.p1, dy); mmSnd("pass"); } return true; };      // hosté jsou vlevo, domácí vpravo
     MM.yes = () => { if (ph[0] && !opp()) return false; yes(0); return true; }; MM.no = () => { if (co || !ph[0]) return false; if (C.two || opp()) ph[0] = 0; else op = 0; mmFoc(null); sides(); return true; };
     MM.tab = null; MM.swap = () => { if (!ph[0]) extra(C.p1); else if (!C.two) extra(1 - C.p1); }; MM.py = () => mmPsList(() => mmPick(kind)); MM.start = () => { if (ph[0] && !opp()) go(); else yes(0); };
-    MM.p2 = (d, b) => { if (!C.two) { if (b.a) two(); return; } const i = tm(1); if (ph[1]) { if (b.b) { ph[1] = 0; sides(); } else if (b.s && ph[0]) go(); return; } if (d === "u" || d === "d") { team(i, d === "u" ? -1 : 1); mmSnd("pass"); } if (b.a || b.s) yes(1); else if (b.x) extra(i); else if (b.b) two(); };
-    MM.k2 = (c, rep) => { if (!C.two || ph[1] || (MM.pn || 0) > 1) return false; if (c === "ArrowUp" || c === "ArrowDown") MM.p2(c === "ArrowUp" ? "u" : "d", {}); else if (c === "Enter" || c === "NumpadEnter") { if (!rep) yes(1); } else if (c === "ShiftRight") { if (!rep) extra(tm(1)); } else return c === "ArrowLeft" || c === "ArrowRight"; return true; };      // 2. hráč na klávesnici
+    MM.p2 = (d, b) => { if (!C.two) { if (b.a) two(); return; } const i = tm(1); if (ph[1]) { if (b.b) { ph[1] = 0; sides(); } else if (b.s && ph[0]) go(); return; } if (d === "l" || d === "r") { if (!co) mv(1, d === "l" ? -1 : 1); return; } if ((d === "u" || d === "d") && !mid[1]) { team(i, d === "u" ? -1 : 1); mmSnd("pass"); } if (b.a || b.s) yes(1); else if (b.x) extra(i); else if (b.b) two(); };
+    MM.k2 = (c, rep) => { if (!C.two || ph[1] || (MM.pn || 0) > 1) return false; if (c === "ArrowUp" || c === "ArrowDown") MM.p2(c === "ArrowUp" ? "u" : "d", {}); else if (c === "Enter" || c === "NumpadEnter") { if (!rep) yes(1); } else if (c === "ShiftRight") { if (!rep) extra(tm(1)); } else if (c === "ArrowLeft" || c === "ArrowRight") { if (!co) mv(1, c === "ArrowLeft" ? -1 : 1); } else return false; return true; };      // 2. hráč na klávesnici
     mmFit(); if (co) mmFoc(G);
 }
 
 /* ---------- načítání před zápasem: znaky, jména, průběh a rady ---------- */
 const MM_RADY = ["Při střele zatlač páku do strany a vybereš si roh branky.", "Sprint stačí jednou zmáčknout (páka nebo E), nebo ho drž, jak ti to sedí.", "Podrž střelu déle a vystřelíš tvrději.", "Krátké zmáčknutí přihrávky je přesné, dlouhé je prudké.", "Bez míčku tlačítkem přihrávky přepneš na jiného hráče.", "Pravou páčkou do stran kvedláš a obejdeš obránce.", "Běh pozpátku se hodí, když bráníš protiútok.", "Kameru si změníš v Nastavení: za hráčem, boční TV nebo shora.", "Když brankář leží, zkus střelu nahoru."];
 if (document.fonts && document.fonts.load) ["500", "700"].forEach(w => document.fonts.load(w + " 20px Oswald", "PŘÍŠTĚ").catch(() => { }));      // české znaky připravené předem
+// úseky z módu pro načítání: během hry se občas uloží malý snímek 3D obrazu (bez nápisů), nejvýš 4 za hru a 6 na mód
+function mmLdCap(A, R) {
+    const q = A.quick, k = q && (q.mode === "as" || q.mode === "ones") ? q.mode : null; if (!k || A.headless || !R.rn || A.state !== "play" || (A.train && /^(wait|open|uvod|talk|cer|tab|end)$/.test(A.train.ph || ""))) return;
+    const now = performance.now(); if (!A._ldT) { A._ldT = now + 7000 + Math.random() * 5000; A._ldN = 0; return; } if (now < A._ldT || A._ldN >= 4) return; A._ldT = now + 16000 + Math.random() * 12000; A._ldN++;
+    try { const s = R.rn.domElement, c = document.createElement("canvas"), w = 640, h = Math.round(w * s.height / s.width); c.width = w; c.height = h; c.getContext("2d").drawImage(s, 0, 0, w, h); const u = c.toDataURL("image/jpeg", 0.72); if (u.length < 4000) return; let l = []; try { l = JSON.parse(localStorage.getItem("hk_ld_" + k) || "[]"); } catch (e) { } l.push(u); for (let n = 6; n > 0; n--) { try { localStorage.setItem("hk_ld_" + k, JSON.stringify(l.slice(-n))); break; } catch (e) { } } } catch (e) { }
+}
 function mmNacti(cfg, A) {
     if (!document.getElementById("mmld-css")) { const s = mmE("style"); s.id = "mmld-css"; s.textContent = `
         .mmld{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#070c18;color:#fff;font-family:Oswald,"Barlow Condensed",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;transition:opacity .35s;}
@@ -4497,12 +4765,27 @@ function mmNacti(cfg, A) {
         .mmld .tr s{position:absolute;inset:0;transform:translateX(0);} .mmld .tr s::after{content:"";position:absolute;left:calc(var(--h)*-1.6);top:calc(var(--h)*-1.1);width:calc(var(--h)*3.2);height:calc(var(--h)*3.2);border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffd9a8,#ff7a1a 45%,#b8430a);box-shadow:0 4px 12px rgba(0,0,0,.5);}
         .mmld .st{font-size:max(14px,3vmin);letter-spacing:.12em;text-transform:uppercase;} .mmld .tp{font-family:system-ui,sans-serif;font-size:max(14px,2.6vmin);color:#dbe4f0;min-height:2.8em;line-height:1.4;}
         @keyframes mmldL{from{transform:translateX(-60%)}} @keyframes mmldR{from{transform:translateX(60%)}} @keyframes mmldP{from{transform:scale(.6);opacity:0}}
+        .mmld .bgx{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 28%,#3d2c07,#070c18 72%);} .mmld .bgx::before{content:"★";position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:95vh;line-height:1;color:rgba(251,191,36,.06);} .mmld.m-ones .bgx{background:radial-gradient(ellipse at 50% 28%,#3d1906,#070c18 72%);} .mmld.m-ones .bgx::before{content:"1";font-family:"Bebas Neue",Oswald,sans-serif;color:rgba(251,146,60,.06);}
+        .mmld .ttl{position:relative;text-align:center;} .mmld .ttl b{display:block;font:400 max(40px,12vmin)/1 "Bebas Neue",Oswald,sans-serif;letter-spacing:.04em;color:#fbbf24;text-shadow:0 0 40px rgba(251,191,36,.35);animation:mmldP .5s both;} .mmld.m-ones .ttl b{color:#fb923c;text-shadow:0 0 40px rgba(251,146,60,.35);} .mmld .ttl small{display:block;margin-top:1vh;font-size:max(13px,2.6vmin);letter-spacing:.2em;color:#cbd5e1;text-transform:uppercase;}
+        .mmld .cast{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:min(1.6vw,3vh);max-width:96vw;} .mmld .cd{display:flex;flex-direction:column;align-items:center;gap:.8vh;width:min(10vw,18vh);min-width:0;animation:mmldP .5s both;} .mmld .cd.me{width:min(14vw,25vh);}
+        .mmld .cd .ph{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(#1e293b,#0b1220);border-top:4px solid rgba(255,255,255,.25);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);} .mmld .cd .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;} .mmld .cd .ph img.lg{position:absolute;right:13%;bottom:4%;width:32%;height:auto;object-fit:contain;filter:drop-shadow(0 2px 4px #000);}
+        .mmld .cd b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:max(12px,2.2vmin);font-weight:600;text-transform:uppercase;} .mmld .cd small{font-size:max(10px,1.6vmin);letter-spacing:.15em;color:#94a3b8;} .mmld .cd.me .ph{border-top-color:#fbbf24;} .mmld .cd.me small{color:#fbbf24;} .mmld .cd.gk .ph{border-top-color:#38bdf8;} .mmld .cast>i{align-self:center;margin:0 1vw;font-style:normal;font-weight:700;font-size:max(24px,8vmin);}
+        .mmld .clip{position:relative;width:min(80vw,90vh);aspect-ratio:16/9;overflow:hidden;background:#0b1220;border-top:4px solid #fbbf24;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:mmldP .5s .1s both;} .mmld.m-ones .clip{border-top-color:#fb923c;} .mmld .clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity .8s,transform 4s linear;} .mmld .clip img.on{opacity:1;transform:scale(1);} .mmld .clip span{position:absolute;left:5%;bottom:5%;padding:.4vh 1.2vh;background:rgba(0,0,0,.6);font-size:max(11px,1.8vmin);letter-spacing:.15em;text-transform:uppercase;color:#e2e8f0;}
+        .mmld .clip.prazdny{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1e293b,#070c18 75%);} .mmld .clip.prazdny i{font:400 max(60px,26vh)/1 "Bebas Neue",Oswald,sans-serif;font-style:normal;color:#fbbf24;opacity:.85;text-shadow:0 0 60px rgba(251,191,36,.5);animation:mmldS 2.4s ease-in-out infinite alternate;} .mmld.m-ones .clip.prazdny i{color:#fb923c;text-shadow:0 0 60px rgba(251,146,60,.5);} @keyframes mmldS{from{transform:scale(.92) rotate(-4deg)}to{transform:scale(1.06) rotate(4deg)}}
         @media (prefers-reduced-motion:reduce){.mmld *{animation:none !important;}}`; document.head.append(s); }
     const el = mmE("div", "mmld"), H = A.homeTi, col = ti => window.arc3dTeamCol ? arc3dTeamCol(A.colors[ti]) : "#1d4ed8", logo = ti => (db.teams[A.teams[ti]] || {}).logo || "", vs = mmE("div", "vs"), bt = mmE("div", "bt"), tr = mmE("div", "tr"), bar = mmE("u"), ball = mmE("s"), st = mmE("div", "st", "Připravuji hřiště");
+    // All-Star a Ball Ones mají vlastní načítání: prolínají se záběry z minulých her v tomto módu (ukládá je mmLdCap), napoprvé jen animovaný znak módu
+    if (cfg.mode === "as" || cfg.mode === "ones") {
+        const as = cfg.mode === "as", ttl = mmE("div", "ttl"), cl = mmE("div", "clip"); let l = []; try { l = JSON.parse(localStorage.getItem("hk_ld_" + cfg.mode) || "[]"); } catch (e) { }
+        if (l.length) { l.sort(() => Math.random() - 0.5).forEach(u => { const im = new Image(); im.src = u; im.alt = ""; cl.append(im); }); cl.append(mmE("span", "", "Záběry z minulé hry")); const q = [...cl.querySelectorAll("img")]; let k = 0; q[0].classList.add("on"); if (q.length > 1) el._iv = setInterval(() => { q[k].classList.remove("on"); k = (k + 1) % q.length; q[k].classList.add("on"); }, 2200); }
+        else { cl.classList.add("prazdny"); cl.append(mmE("i", "", as ? "★" : "3 × 1")); }
+        ttl.append(mmE("b", "", as ? "ALL-STAR GAME" : "BALL ONES"), mmE("small", "", as ? "Dovednostní soutěže hvězd · " + (cfg.l || []).length + " hráčů" : "Tři útočníci proti brankáři"));
+        el.classList.add(as ? "m-as" : "m-ones"); tr.append(bar, ball); bt.append(tr, st, mmE("div", "tp", MM_RADY[Math.floor(Math.random() * MM_RADY.length)])); el.append(mmE("div", "bgx"), mmE("div", "sh"), ttl, cl, bt); document.body.append(el);
+    } else {
     [H, 1 - H].forEach((ti, i) => { const p = mmE("div", "pl p" + i), b = mmE("div", "tm"); p.style.setProperty("--c", col(ti)); p.append(mmImg(logo(ti))); el.append(p); b.append(mmImg(logo(ti)), mmE("b", "", A.teams[ti]), mmE("small", "", i ? "HOSTÉ" : "DOMÁCÍ")); vs.append(b); if (!i) vs.append(mmE("i", "", "VS")); });
-    tr.append(bar, ball); bt.append(tr, st, mmE("div", "tp", MM_RADY[Math.floor(Math.random() * MM_RADY.length)])); el.append(mmE("div", "sh"), mmE("div", "md", cfg.mode === "ones" ? "Ball Ones" : cfg.mode === "so" ? "Nájezdy" : "Přátelský zápas"), vs, bt); document.body.append(el);
+    tr.append(bar, ball); bt.append(tr, st, mmE("div", "tp", MM_RADY[Math.floor(Math.random() * MM_RADY.length)])); el.append(mmE("div", "sh"), mmE("div", "md", cfg.mode === "ones" ? "Ball Ones" : cfg.mode === "so" ? "Nájezdy" : "Přátelský zápas"), vs, bt); document.body.append(el); }
     const go = (f, t, ms, e) => { const o = { duration: ms, easing: e, fill: "forwards" }; bar.animate([{ transform: `scaleX(${f})` }, { transform: `scaleX(${t})` }], o); ball.animate([{ transform: `translateX(${f * 100}%)` }, { transform: `translateX(${t * 100}%)` }], o); }; go(0, 0.9, 2600, "cubic-bezier(.15,.7,.3,1)");
-    return { done() { const w = tr.clientWidth || 1, f = Math.min(1, bar.getBoundingClientRect().width / w); st.textContent = "Jdeme na to!"; go(f, 1, 220, "ease-out"); setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 380); }, 240); }, drop() { el.remove(); } };
+    return { done() { clearInterval(el._iv); const w = tr.clientWidth || 1, f = Math.min(1, bar.getBoundingClientRect().width / w); st.textContent = "Jdeme na to!"; go(f, 1, 220, "ease-out"); setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 380); }, 240); }, drop() { clearInterval(el._iv); el.remove(); } };
 }
 
 /* ---------- spuštění rychlého zápasu ---------- */
@@ -4510,7 +4793,8 @@ function mmStart(cfg, h, a, me) {
     const ut = db.userTeam, bp = db.bap, cl = db.club, wb = window.__bapArc; if (window.arc3dStage) arc3dStage.close(); MM.stK = "";
     try { db.userTeam = me; db.bap = null; if (me !== ut) db.club = null; startArcade(h, a); } finally { db.userTeam = ut; db.bap = bp; db.club = cl; window.__bapArc = wb; }
     const A = arc, ov = document.getElementById("arc-ov"), it = document.getElementById("arc-intro"), sim = document.getElementById("arc-sim"); A.bap = null; A.quick = cfg; sim.textContent = "🚪 Ukončit zápas"; sim.onclick = mmQuit; it.textContent = ""; const ld = mmNacti(cfg, A), t0 = performance.now();
-    const wait = () => { if (arc !== A) { ld.drop(); return; } const t = performance.now() - t0; if ((window.arc3dOn && arc3dOn() && t > 1300) || (db.arcGfx === "2d" && t > 400) || t > 9000) { it.style.display = "none"; ld.done(); A.qgo = 1; cfg.mode === "ones" ? onesBegin(A) : cfg.mode === "so" ? mmSo() : _mmGo(); } else setTimeout(wait, 120); }; wait(); return A;
+    const wait = () => { if (arc !== A) { ld.drop(); return; } const t = performance.now() - t0; const tvare = !!(window.arc3dDebug && arc3dDebug.faceB) && t < 12000;      // obličeje se dodělají už při načítání, ať se začátek zápasu neseká
+        if ((window.arc3dOn && arc3dOn() && t > 1300 && !tvare) || (db.arcGfx === "2d" && t > 400) || t > (tvare ? 12000 : 9000)) { it.style.display = "none"; ld.done(); A.qgo = 1; cfg.mode === "ones" ? onesBegin(A) : cfg.mode === "so" ? mmSo() : _mmGo(); } else setTimeout(wait, 120); }; wait(); return A;
 }
 let _mmGo = null;
 function mmPlay(q) { mmStart(q, q.home, q.away, q.p1 ? q.away : q.home); }
@@ -4675,6 +4959,7 @@ function onesFinal() { const A = arc, K = A.train, w = onesTop()[0]; K.fin = 3; 
 function onesEnd() { const A = arc, q = A.quick, l = A.train.pl.slice().sort((a, b) => b.go - a.go || b.sh - a.sh).map(s => ({ p: s.p, t: A.teams[s.vt], g: s.go, sh: s.sh, c: mmCol(A.teams[s.vt]), who: s.pi === 0 ? "1. hráč" : s.pi === 1 ? "2. hráč" : "počítač" })); arcCleanup(); if (MM.on) mmRes(q, l); }
 
 /* ---------- první spuštění ---------- */
+if (typeof bpWiz === "function") window.bapWizRender = bpWiz;      // průvodce Be a Pro se kreslí jako obrazovka nabídky (menu.js)
 {
     const nw = (() => { try { return JSON.parse(sessionStorage.getItem("hk_new")); } catch (e) { return null; } })(), go = sessionStorage.getItem("hk_go"); sessionStorage.removeItem("hk_new"); sessionStorage.removeItem("hk_go");
     if (db.userTeam && !MM_MODES[db.mode]) db.mode = db.bap ? "bap" : "org"; mmZaloha();
@@ -4691,8 +4976,12 @@ function arcBackOn(ti) { const A = arc; return !!(A && (A.bk && A.bk[ti] || A.bk
 // vrací směr, kterým se má hráč při couvání dívat, nebo null
 function arcBackDir(s, hum, ti, wx, wy) {
     const A = arc, P = A.puck, w = Math.hypot(wx, wy), o = P.owner;
+    if (hum && arcBackOn(ti) && !s.trk && !(s.stun > 0) && P.passTo !== s) {      // hráč: dokud drží LT, zůstává otočený zády ke směru jízdy, i když stojí nebo střílí
+        if (w >= 0.15) s.bkL = { x: -wx / w, y: -wy / w }; else if (!s.bkL || !s.bkW) s.bkL = { x: s.fx, y: s.fy }; s.bkW = 1; return s.bkL;
+    }
+    if (hum) { s.bkW = 0; s.bkL = null; }
     if (w < 0.15 || s.trk || s.stun > 0 || s.swT > 0 || s.hitT > 0 || P.passTo === s) return null;
-    if (hum) return arcBackOn(ti) ? { x: -wx / w, y: -wy / w } : null;
+    if (hum) return null;
     if (A.state !== "play" || !o || o === s || o.goalie) { s.bkT = 0; return null; }
     const ones = !!(A.train && A.train.ones); if (!ones && (o.ti === s.ti || (o.x - s.x) * A.T[s.ti].dir < 55)) { s.bkT = 0; return null; }
     const dx = o.x - s.x, dy = o.y - s.y, l = Math.hypot(dx, dy) || 1; if (l > 60 && l < 250 && (dx * wx + dy * wy) / (l * w) < -0.4) s.bkT = A.time + 0.25;
@@ -4705,7 +4994,7 @@ function arcBackFace(s, fx, fy, dt) { const d = s.bkD; if (!d) return; const a =
     const spr = window.arcXSpr, mv = window.arcMoveSkater, pad = window.arcPad, key = window.arcXSprKey;
     window.arcXSpr = function (s, human, wx, wy, dt) {
         const k = arcBackStep(s, arcBackDir(s, human, s.ti, wx, wy), dt); if (!s.bkD) return k * spr(s, human, wx, wy, dt);
-        s.spGo = false; s.spr = Math.max(0, (s.spr || 0) - dt / 0.18); return k * (1 + 0.28 * s.spr);
+        const m = spr(s, human, wx, wy, dt); return k * (1 + (m - 1) * 0.5);      // sprint pozadu: poloviční zrychlení
     };
     window.arcMoveSkater = function (s, T, dt) { const fx = s.fx, fy = s.fy; s.bkD = null; mv(s, T, dt); arcBackFace(s, fx, fy, dt); };
     window.arcPad = function () { if (arc) arc.bk = [false, false]; return pad.apply(this, arguments); };
